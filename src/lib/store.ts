@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 
-/** A 20-line global store. No Redux, no Zustand — useSyncExternalStore is enough. */
+/** A tiny global store. No Redux, no Zustand — useSyncExternalStore is enough. */
 export interface Store<T> {
   get: () => T
   set: (patch: Partial<T> | ((s: T) => Partial<T>)) => void
@@ -29,18 +29,49 @@ export function useStore<T extends object, S>(store: Store<T>, selector: (s: T) 
 }
 
 /* ── UI state ─────────────────────────────────────────────────────────────── */
+export type ReactorMode = 'carbon' | 'thermal' | 'wire'
+export type SystemsView = 'bay' | 'stack'
+
 export interface UIState {
   xray: boolean
   blueprint: boolean
+  overclock: boolean
   terminal: boolean
   section: string
   sectionLabel: string
+  activeSystem: string
+  systemsView: SystemsView
+  reactorMode: ReactorMode
 }
 
 export const ui = createStore<UIState>({
   xray: false,
   blueprint: false,
+  overclock: false,
   terminal: false,
   section: 'hero',
-  sectionLabel: 'Index',
+  sectionLabel: '00 // INDEX',
+  activeSystem: 'signalnet',
+  systemsView: 'bay',
+  reactorMode: 'carbon',
 })
+
+/** Map any DOM anchor (#sys-loadlab) or system key (loadlab) to canonical system key. */
+export const SYSTEM_KEYS = [
+  'signalnet',
+  'datariver',
+  'loadlab',
+  'zellige',
+  'funnel',
+  'splitmind',
+  'copyforge',
+  'leadradar',
+  'thissite',
+] as const
+
+export function focusSystem(keyOrDom: string) {
+  const key = keyOrDom.replace(/^#?sys-/, '').toLowerCase()
+  if ((SYSTEM_KEYS as readonly string[]).includes(key)) {
+    ui.set({ activeSystem: key })
+  }
+}

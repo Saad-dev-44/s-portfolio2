@@ -12,12 +12,15 @@ const PARTS = [
 ] as const
 
 const SYSTEM_NAMES: Record<string, string> = {
+  zellige: 'Zellige Engine',
   funnel: 'Funnel Engine',
   loadlab: 'Load Lab',
   splitmind: 'Split Mind',
   copyforge: 'Copy Forge',
   leadradar: 'Lead Radar',
   thissite: 'This Site',
+  datariver: 'Data River',
+  signalnet: 'Signal Net',
 }
 
 export default function LeadRadar() {
@@ -53,8 +56,8 @@ export default function LeadRadar() {
             <svg viewBox="-110 -110 220 220" aria-hidden="true">
               <defs>
                 <radialGradient id="sweep" cx="0" cy="0" r="1">
-                  <stop offset="0" stopColor="rgba(226,169,72,0.0)" />
-                  <stop offset="1" stopColor="rgba(226,169,72,0.25)" />
+                  <stop offset="0" stopColor="var(--accent)" stopOpacity="0" />
+                  <stop offset="1" stopColor="var(--accent)" stopOpacity="0.28" />
                 </radialGradient>
               </defs>
               {[0.25, 0.5, 0.75, 1].map((f) => (
@@ -74,8 +77,8 @@ export default function LeadRadar() {
                 return <line key={sg.name} x1={Math.cos(a) * (R + 3)} y1={Math.sin(a) * (R + 3)} x2={Math.cos(a) * (R + 13)} y2={Math.sin(a) * (R + 13)} className="radar__tick" />
               })}
               {s.demos.map((d, i) => {
-                const a = (i / 6) * Math.PI * 2 + 0.6
-                const rr = R * (0.35 + 0.1 * i)
+                const a = (i / 9) * Math.PI * 2 + 0.6
+                const rr = R * (0.3 + 0.07 * i)
                 return <circle key={d} cx={Math.cos(a) * rr} cy={Math.sin(a) * rr} r="3" className="radar__blip" />
               })}
             </svg>

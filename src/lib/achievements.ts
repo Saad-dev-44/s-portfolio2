@@ -1,26 +1,29 @@
 import { createStore } from './store'
 import { leads } from './leads'
+import { sfx } from './audio'
 
 /**
- * Achievements — the page plays back. Every discovery a curious visitor makes
- * (a mode, a secret, breaking something on purpose) unlocks a star medal.
- * Stored on this device only.
+ * Achievements — the system reacts to curiosity. Every discovery (igniting the core,
+ * training the neural net, breaking a live node, engaging thermal overclock) unlocks
+ * a machined carbon medal stored locally on this device only.
  */
 export const ACHIEVEMENTS = [
-  { id: 'lantern', title: 'First light', desc: 'Carried the lantern across the wall.', fold: 8 },
-  { id: 'rule', title: 'Bent the rule', desc: 'Dragged θ and watched one polygon become another star.', fold: 6 },
-  { id: 'xray', title: 'Saw the wiring', desc: 'Turned on X-Ray: the persuasion, annotated.', fold: 5 },
-  { id: 'blueprint', title: 'Read the drawings', desc: 'Entered Blueprint mode.', fold: 4 },
-  { id: 'terminal', title: 'Root access', desc: 'Opened the terminal.', fold: 7 },
-  { id: 'chaos', title: 'Chaos engineer', desc: 'Killed a live node on purpose.', fold: 9 },
-  { id: 'apprentice', title: 'Apprentice', desc: 'Worked three systems with your own hands.', fold: 10 },
-  { id: 'maalem', title: 'Maâlem', desc: 'Touched all eight systems. Nothing left unturned.', fold: 16 },
-  { id: 'konami', title: 'Psychopath', desc: '↑↑↓↓←→←→BA. Respect.', fold: 12 },
-  { id: 'commission', title: 'Commissioned', desc: 'Cut and sealed a brief.', fold: 8 },
+  { id: 'lantern', title: 'Core Ignition', desc: 'Detonated a shockwave inside the 3D Carbon Reactor.', fold: 8 },
+  { id: 'rule', title: 'Bent the Rule', desc: 'Dragged θ and morphed the geometric construction.', fold: 6 },
+  { id: 'xray', title: 'Saw the Wiring', desc: 'Activated X-Ray: conversion architecture, exposed.', fold: 5 },
+  { id: 'blueprint', title: 'CAD Precision', desc: 'Entered Blueprint wireframe inspection mode.', fold: 4 },
+  { id: 'terminal', title: 'Root Shell', desc: 'Opened the interactive saad.sys command terminal.', fold: 7 },
+  { id: 'sfx', title: 'Tactile Synth', desc: 'Armed the live Web Audio procedural sound engine.', fold: 5 },
+  { id: 'chaos', title: 'Chaos Engineer', desc: 'Killed a live server or crashed a Kafka consumer on purpose.', fold: 9 },
+  { id: 'signalnet', title: 'Neural Architect', desc: 'Injected live data into Signal Net and bent the boundary.', fold: 10 },
+  { id: 'apprentice', title: 'Operator', desc: 'Stress-tested three live systems in the Command Deck.', fold: 10 },
+  { id: 'maalem', title: 'Maâlem', desc: 'Touched all nine systems. Nothing left untested.', fold: 16 },
+  { id: 'konami', title: 'Psychopath', desc: 'Engaged Thermal Overclock (P / Konami / sudo psychopath).', fold: 12 },
+  { id: 'commission', title: 'Commissioned', desc: 'Cut, locked and sealed a project brief.', fold: 8 },
 ] as const
 
 export type AchId = (typeof ACHIEVEMENTS)[number]['id']
-const KEY = 'sb.ach'
+const KEY = 'sb.nc.ach'
 
 const load = (): AchId[] => {
   try {
@@ -38,6 +41,7 @@ export function unlock(id: AchId) {
   if (s.got.includes(id)) return
   const got = [...s.got, id]
   achievements.set({ got, queue: [...s.queue, id] })
+  sfx.unlock()
   try {
     localStorage.setItem(KEY, JSON.stringify(got))
   } catch {
@@ -58,15 +62,16 @@ export function resetAchievements() {
   }
 }
 
-/** Derive the behavioural achievements from the lead engine's event stream. */
+/** Derive behavioural achievements from the lead engine event stream. */
 export function startAchievements() {
   const check = () => {
     const s = leads.get()
     if (s.flags.xray) unlock('xray')
     if (s.flags.blueprint) unlock('blueprint')
+    if (s.flags.overclock) unlock('konami')
     if (s.flags.terminal) unlock('terminal')
     if (s.demos.length >= 3) unlock('apprentice')
-    if (s.demos.length >= 8) unlock('maalem')
+    if (s.demos.length >= 9) unlock('maalem')
   }
   check()
   return leads.subscribe(check)

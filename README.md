@@ -1,135 +1,67 @@
-# Saad Bhalil — Architect · Engineer · Closer
+# Saad Bhalil — NEON CARBON // MK.IV
 
-> Software that sells, built like zellige. One rule, a thousand pieces.
+> Systems that scale. Software that sells.
 
-A hand-built portfolio for a builder who architects like an engineer, ships data platforms that stay correct under failure, and closes like an operator. The concept comes from Fès: a *maâlem* is a master of zellige, the craft where one geometric rule, applied with discipline, produces walls of thousands of hand-cut pieces. Every section of the site carries that idea: structure, precision, and work that pays.
+The **Neon Carbon** edition of Saad Bhalil's portfolio (`branch: neon-carbon`) — built from first principles for a systems architect, data/ML engineer, and growth operator. Zero templates, zero UI kits, zero 3D/ML/audio npm libraries: React 19, strict TypeScript, raw WebGL2 GLSL ES 3.00 raymarching, pure-TypeScript neural networks & probabilistic sketches, and a procedural Web Audio synthesizer.
 
-No templates, no UI kits, no animation or 3D libraries: React, TypeScript, CSS, raw WebGL2 and a few hundred lines of geometry.
-
-**Stack:** Vite 8 · React 19 · TypeScript (strict) · plain CSS · raw WebGL2 · hand-written canvas loops
-**Weight:** about 105 KB of gzipped JS for the first load. The eight systems load lazily as you scroll toward them.
-**Backend:** none. It's a static site and deploys anywhere.
+**Stack:** Vite 8 · React 19 · TypeScript (strict) · Vanilla CSS · Raw WebGL2 SDF · Hand-written Canvas2D · Procedural Web Audio API  
+**Backend:** None — 100% static bundle, deploys anywhere.
 
 ---
 
-## The gate
+## Highlights
 
-The first visit of a session opens on a workshop gate tiled in zellige: the wall boots behind it (shaders compiled, tiles cut, eight systems woken, the lantern lit), a seam of light flares down the middle, and the two doors swing open onto the hero. Any key or click walks straight in. It never shows twice in a session and is skipped entirely under `prefers-reduced-motion`.
+### 1. CNC Carbon Ignition & Live 3D WebGL2 Carbon Reactor (`Hero`)
+- First visit opens behind two forged-carbon bulkhead doors split by an Acid Volt (`#C8FF00`) laser seam (skip instantly on click/key, bypassed under `prefers-reduced-motion`).
+- The Hero centerpiece is a live **~5 KB raw WebGL2 GLSL ES 3.00 3D Signed Distance Field (SDF) Raymarcher** rendering a chamfered octagonal forged-carbon monolith with carved 8-fold Moroccan star channels, orbiting gyroscopic telemetry rings, and a procedural **anisotropic 2×2 twill carbon-fiber backplate**.
+- Move the pointer to steer specular light; **click anywhere on the core to detonate an electromagnetic shockwave**; switch live between `CARBON`, `THERMAL`, and `WIRE` shader modes. Includes a full 3D-projected Canvas2D fallback when WebGL2 is absent.
 
-## One rule, everywhere
-
-Every ornament on the page comes from one function — Hankin's star, `ρ = r·cosθ / cos(θ − π/n)`. Section emblems (each section has its own fold), the zellige friezes between sections, the four process figures that cut a star step by step, the engagement seals, the brief that fills in a star as you answer, the lead-score ring, the cursor and the gate doors are all drawn from that one rule. Nothing is an icon pack.
-
-## The hero: a lantern-lit zellige wall
-
-The hero is a pointed horseshoe arch opening onto a zellige wall at night. The wall isn't an image: it's computed live with **Hankin's "polygons in contact" method (1925)** on the 4.8.8 Khatam tiling, triangulated on the CPU and shaded in a single WebGL2 draw call. Each tile has its own glaze tilt, a bevel, grout and black strapwork. A pierced brass lantern follows your cursor and throws star-shaped light across the tiles. When the page opens, the tiles are set one by one from the centre outward. Without WebGL it falls back to Canvas2D.
-
-## Tailored to the reader
-
-One click (Founder · Growth lead · CTO · Hiring) re-composes the page: the intro is rewritten, the systems are re-ordered by what that reader values, and the recommended engagement changes. The choice is stored on the visitor's own device and feeds the lead-scoring engine.
-
-## The eight systems
+### 2. Command Deck — Nine Live Interactive Systems
+Reordered dynamically by the visitor's Reader Calibration (`Founder` · `Growth lead` · `CTO` · `Hiring`), navigable via keys `1`–`9` or expanded all at once via `[ COMMAND BAY | EXPAND ALL 9 ]`:
 
 | # | System | What it proves |
 |---|---|---|
-| SYS-00 | **Zellige Engine** | Computational geometry and graphics. Six regular tilings (Khatam, Rosette, Sunburst, Garden, Honeycomb, Darj), one contact angle θ, five palettes from Fès to Chefchaouen, daylight or lantern light, a "show the rule" overlay and PNG export. Geometry rebuilds in a few milliseconds. |
-| SYS-01 | **Funnel Engine** | Revenue modelling. Pick a business type, pull the levers (ad spend, cost per click, landing-page conversion, close rate, deal value, churn) and see clients, revenue, LTV:CAC and 12-month profit update live, with particles flowing through the funnel. |
-| SYS-02 | **Load Lab** | Distributed systems. A load balancer, servers, a cache and a database, simulated as M/M/1 queues. Spike the traffic, click a server to kill it, and watch health checks, autoscaling and latency recover. |
-| SYS-03 | **Split Mind** | Experimentation. A Bayesian A/B testing engine (Beta posteriors, Monte Carlo P(B>A), expected loss) with a minimum-sample guard, so it won't let you ship a winner on noise. |
-| SYS-04 | **Copy Forge** | Conversion copywriting. Paste a headline and it scores clarity, specificity, emotion and friction, then suggests concrete rewrites and hooks. |
-| SYS-05 | **Lead Radar** | Sales ops. The site scores **you**, the visitor, in real time (Cold → Warm → Hot → Sales-ready), names your persona and the next best action. It only uses data on your own device, and a wipe button clears it. |
-| SYS-06 | **This Site** | Engineering transparency. Live FPS, DOM nodes, heap, JS bytes, the real build size and commit hash injected at build time, an architecture diagram and decision records (ADRs). |
-| SYS-07 | **Data River** | Big data and stream processing. A partitioned event log feeding a consumer group: range assignment, offset commits every second, stop-the-world rebalances and a viral shop that melts one hot partition. Kill a consumer in at-least-once mode and watch uncommitted events replay into double-counted revenue; switch to exactly-once and pay ~15% throughput for correctness. A real **HyperLogLog** (p = 12, 4 KB) and **Count-Min sketch** (4 × 2048) run on every generated event and are checked live against the exact answer, next to a tumbling-window SQL query and a p99 freshness meter. |
+| SYS-08 | **Signal Net** *(new)* | Live in-browser 2-hidden-layer MLP neural network with analytical backpropagation, Adam optimizer, L2 decay, continuous decision-boundary heatmap, live synapse weight topology, and **click-to-inject live training points** across 4 non-linear datasets. |
+| SYS-07 | **Data River** | Partitioned Kafka streaming log, consumer group rebalances, hot-key partition skew, at-least-once double-counting vs exactly-once transactions, and real **HyperLogLog** (4 KB) + **Count-Min sketch** verified live against exact answers. |
+| SYS-02 | **Load Lab** | Distributed M/M/1 queueing cluster with live p50/p99 latency sparkline, cache hit tuning, traffic spikes, and chaos engineering (click any server to kill it mid-traffic). |
+| SYS-00 | **Zellige Engine** | Computational geometry (Hankin's polygons-in-contact) across 6 tilings in raw WebGL2 with a flagship **Neon Carbon** glaze palette alongside Fès, Chefchaouen, Majorelle, Tétouan, and Sahara. |
+| SYS-01 | **Funnel Engine** | Deterministic cohort unit-economics & 12-month P&L simulator with sensitivity ranking and real-time particle conversion flow. |
+| SYS-03 | **Split Mind** | Bayesian A/B testing engine (exact Beta-Binomial posteriors + Monte Carlo Marsaglia–Tsang gamma sampling for `P(B>A)` and expected loss). |
+| SYS-04 | **Copy Forge** | Conversion copywriting scorer & live rewrite engine analyzing clarity, power verbs, jargon, hedging, and hooks. |
+| SYS-05 | **Lead Radar** | On-device real-time visitor intent scoring (`Cold → Warm → Hot → Sales-ready`) with zero network calls and 1-click wipe. |
+| SYS-06 | **This Site** | Live FPS, DOM nodes, JS heap, real compile-time gzipped bundle metrics, interactive architecture diagram, and Architecture Decision Records (ADRs). |
 
-Around them: **The rule** (Hankin's construction drawn live: drag to change θ and watch one octagon become a different star), a force-directed skill graph with **data at the core** (streaming, Spark, lakehouse, warehousing, dbt, orchestration, CDC, sketches, ML features) wired into architecture, engineering, growth and sales, a **Certificate of Mastery** where every discipline links to a running system, the process, three engagements built on pricing psychology, and a 4-step qualifier that turns into a ready-to-send brief.
+### 3. Procedural Web Audio Synth (`SFX`)
+Toggle `SFX` in the command bar (or run `sfx` in the terminal) to arm a zero-asset procedural Web Audio synthesizer generating mechanical rotary clicks, sub-bass reactor shockwaves, chaos node-kill alarms, achievement chords, and overclock turbine spool-ups.
 
-## Secrets 🕵️
+### 4. Three Full-System Modes & Hidden Protocols
 
-| Trigger | What happens |
+| Trigger | Protocol |
 |---|---|
-| `X` | **X-Ray mode.** Every persuasion decision on the page gets annotated: pattern interrupts, objection handling, decoy pricing, anchoring… |
-| `B`, the Konami code (↑↑↓↓←→←→BA) or `sudo psychopath` in the terminal | **Blueprint / psychopath mode.** The whole site turns into a technical drawing (the zellige wall included, as construction lines), with every element outlined and measured under your cursor. |
-| `⌘K` / `Ctrl+K`, `/` or `` ` `` | **Terminal.** Try `help`, `whoami`, `systems`, `open loadlab`, `score`, `stack`, `manifesto`, `hire`, `rm -rf /`… |
-| DevTools console | Run `hire()`. |
-
-### Achievements 🏅
-
-Ten medals are hidden in the site, each drawn as its own star: light the wall with the lantern, bend the rule, open X-Ray, go Blueprint, open the terminal, kill a live node on purpose, run three systems, run all eight, enter the Konami code, and commission a piece. They're kept on the visitor's device; type `achievements` in the terminal to see which are left, and the footer keeps count.
+| `P`, Konami (`↑↑↓↓←→←→BA`), or `sudo psychopath` | **Thermal Overclock / Psychopath Mode** — redlines the entire portfolio into molten thermal carbon, switches the 3D Reactor to Thermal Overdrive, and mounts a live floating **Performance Oscilloscope HUD** (FPS waveform, pointer velocity `px/s`, DOM count, coordinates). |
+| `X` | **X-Ray Mode** — annotates every conversion psychology and pricing architecture decision live on the page. |
+| `B` | **CAD Blueprint Inspector** — turns the page into an aerospace cyan schematic with live box-model and typography calipers under the pointer. |
+| `⌘K` / `Ctrl+K`, `/` or `` ` `` | **Command Shell (`saad.sys`)** — try `help`, `neofetch`, `open signalnet`, `sudo psychopath`, `sfx`, `score`, `achievements`, `darija`, `hire`. |
+| DevTools console | Run `hire()` or `overclock()`. |
 
 ---
 
-## Make it yours: edit before deploying
-
-All the copy is in **one file: `src/content/profile.ts`**. Search it for `EDIT ME`:
-
-- [ ] **`email`**: currently `hello@saadbhalil.com` (a placeholder). Set your real address; the contact brief is sent there.
-- [ ] **`whatsapp`**: optional. Use digits only in international format, e.g. `2126XXXXXXXX`. If left empty, it stays hidden.
-- [ ] **`socials`**: add your LinkedIn / X URLs. Empty links aren't rendered.
-- [ ] **`offers`**: your real services and prices. The current ones are reasonable starting points, not facts.
-- [ ] **`offersNote.guarantee`**: the risk-reversal promise. Only keep it if you'll honour it.
-- [ ] **`availability`**: "Taking 2 new builds for Q1". Keep it true.
-- [ ] **`mastery`**: the disciplines on the certificate. Keep each one linked to real proof.
-- [ ] **`personas`**: the four reader profiles, their intro text and the offer each one sees first.
-- [ ] **`index.html`**: once deployed, change `./og.png` in the `og:image` and `twitter:image` tags to an absolute URL (`https://your-domain/og.png`). Most social platforms ignore relative image URLs.
-
-## Run it locally
+## Run Locally
 
 Requires Node 22.12+.
 
 ```bash
 npm install
-```
-
-```bash
 npm run dev
 ```
 
-Production build (typecheck + bundle into `dist/`), then preview it:
+Production build & preview:
 
 ```bash
 npm run build
-```
-
-```bash
 npm run preview
 ```
 
-## Deploy
-
-### GitHub Pages (already set up)
-
-`.github/workflows/deploy.yml` builds and publishes the site on every push to `main`.
-
-1. On GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-2. Merge this branch into `main`, or run the workflow by hand from the **Actions** tab ("Deploy to GitHub Pages" → *Run workflow*).
-3. The site goes live at `https://<your-username>.github.io/S-Portfolio/`.
-
-`vite.config.ts` uses `base: './'`, so the same build works under a sub-path or on a custom domain.
-
-### Vercel / Netlify / Cloudflare Pages
-
-Import the repo. Vercel detects Vite on its own (build `npm run build`, output `dist`).
-**No environment variables needed:** it's a static site with no backend, API keys or secrets.
-
 ---
 
-## Project map
-
-```
-src/
-  content/profile.ts   ← every word on the site
-  sections/            Hero, Thesis (the rule), Systems, Arsenal, Mastery, Process, Offers, Contact, Footer
-  systems/             the eight live systems (each one is a lazy chunk)
-  zellige/             geometry.ts (Hankin's method, 6 tilings, palettes), gl.ts (WebGL2 renderer + arch), Wall.tsx (hero),
-                       ornament.tsx (the shared kit: Emblem, Frieze, Field, hankin())
-  components/          Nav, Terminal, X-Ray, Blueprint, Boot (the gate), Cursor, Toasts, Medals, LeadPill…
-  lib/                 store (20-line global state), hooks, stats (Bayesian math), leads (scoring engine), persona, achievements
-  styles/              tokens → base → shell → sections → systems → ornament
-vite.config.ts         includes a small plugin that measures the real bundle and injects it into SYS-06
-```
-
-Accessibility and performance: every canvas pauses when it's off-screen or the tab is hidden; `prefers-reduced-motion` turns off the heavy animation; the custom cursor only appears on precise pointers; there's a `<noscript>` fallback.
-
----
-
-Built line by line. © Saad Bhalil.
+All copy lives in [`src/content/profile.ts`](src/content/profile.ts) — search for `EDIT ME` to update contact details, socials, and real offers before deployment.

@@ -11,15 +11,15 @@ const lighting = (mode: Light, lx: number, ly: number, nx: number, ny: number): 
   mode === 'lantern'
     ? {
         light: [lx, ly, 3.2],
-        power: 22,
-        color: [1, 0.62, 0.32],
-        falloff: 0.5,
-        range: 9,
-        gobo: 0.6,
+        power: 24,
+        color: [0.82, 1.0, 0.45],
+        falloff: 0.48,
+        range: 9.5,
+        gobo: 0.55,
         dir: [-0.45, 0.75, 0.55],
-        dirColor: [0.025, 0.035, 0.06],
-        ambient: [0.005, 0.007, 0.014],
-        exposure: 1.35,
+        dirColor: [0.02, 0.05, 0.07],
+        ambient: [0.008, 0.012, 0.018],
+        exposure: 1.4,
       }
     : {
         light: [lx, ly, 6],

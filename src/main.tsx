@@ -1,9 +1,8 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import '@fontsource-variable/space-grotesk'
 import '@fontsource-variable/geist'
 import '@fontsource-variable/geist-mono'
-import '@fontsource-variable/bodoni-moda/opsz.css'
-import '@fontsource-variable/bodoni-moda/opsz-italic.css'
 import '@fontsource-variable/reem-kufi'
 import './styles/tokens.css'
 import './styles/base.css'
@@ -13,6 +12,7 @@ import './styles/systems.css'
 import './styles/ornament.css'
 import App from './App'
 import { scrollToId } from './lib/scroll'
+import { ui } from './lib/store'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -20,13 +20,17 @@ createRoot(document.getElementById('root')!).render(
   </StrictMode>,
 )
 
-// A note for the people who open DevTools. You're my people.
-const s = 'font: 600 13px/1.6 ui-monospace, monospace;'
+const s = 'font: 600 12px/1.65 ui-monospace, monospace;'
 console.log(
-  '%c┌─ saad.sys ─────────────────────────────────┐\n│ You opened the console. Respect.            │\n│ Everything here is hand-built — read away.  │\n│ Type  hire()  to skip the small talk.       │\n└─────────────────────────────────────────────┘',
-  s + 'color:#e2a948',
+  '%c┌─ SAAD.SYS // NEON CARBON MK.IV ──────────────────────┐\n│ Respect for opening DevTools. Zero UI kits inside.   │\n│ WebGL2 SDF-64 · 09 Live Systems · Web Audio Synth    │\n│ Run  hire()  or  overclock()  right here.            │\n└──────────────────────────────────────────────────────┘',
+  s + 'color:#c8ff00;background:#060709;padding:8px 12px;',
 )
-;(window as unknown as { hire: () => string }).hire = () => {
+
+;(window as unknown as { hire: () => string; overclock: () => string }).hire = () => {
   scrollToId('contact')
-  return '→ Scrolling you to the contact form. Good call.'
+  return '→ Routing to commission brief. High-signal move.'
+}
+;(window as unknown as { overclock: () => string }).overclock = () => {
+  ui.set({ overclock: true, blueprint: false })
+  return '→ THERMAL OVERCLOCK // 142% ENGAGED.'
 }

@@ -128,13 +128,13 @@ export function Process() {
   }, [])
 
   return (
-    <section id="process" className="section process" data-section="process" data-label="05 — The process">
+    <section id="process" className="section process" data-section="process" data-label="05 // EXECUTION PROTOCOL">
       <div className="wrap">
         <SectionHead
           n="05"
           ar="المنهج"
           fold={7}
-          kicker="The process"
+          kicker="Execution Protocol"
           title={
             <>
               Measure twice.

@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { unlock } from '../lib/achievements'
+import { sfx } from '../lib/audio'
+import { triggerCutIn } from '../components/CutIn'
 import { Metric, Seg, Slider, Toggle } from '../components/ui'
 import { useCanvas, useInView, useLoop } from '../lib/hooks'
 import { mmss, money, num, pct } from '../lib/format'
@@ -24,11 +26,11 @@ const REVIVE = 6 // s before a replacement consumer joins
 const MAX_PER_FRAME = 14_000 // events actually generated per frame (the rest is sampled)
 
 const REGIONS = [
-  { id: 'EU', w: 0.3, c: '#e2a948' },
-  { id: 'MENA', w: 0.22, c: '#3fb68b' },
-  { id: 'NA', w: 0.26, c: '#7d9be8' },
-  { id: 'LATAM', w: 0.1, c: '#e07a8f' },
-  { id: 'APAC', w: 0.12, c: '#b9a6ff' },
+  { id: 'EU', w: 0.3, c: '#c8ff00' },
+  { id: 'MENA', w: 0.22, c: '#00e5ff' },
+  { id: 'NA', w: 0.26, c: '#22e58b' },
+  { id: 'LATAM', w: 0.1, c: '#ff4d00' },
+  { id: 'APAC', w: 0.12, c: '#ffb800' },
 ]
 const RCUM = REGIONS.reduce<number[]>((a, r) => [...a, (a[a.length - 1] ?? 0) + r.w], [])
 
@@ -182,7 +184,9 @@ export default function DataRiver() {
     if (!c || !c.alive) return
     c.alive = false
     c.deadAt = s.t
+    sfx.alert()
     unlock('chaos')
+    triggerCutIn('STREAM FAILURE // DATA RIVER', `CONSUMER C-${c.id} KILLED`, 'crimson', true)
     let replay = 0
     let replayRev = 0
     for (const p of c.parts) {
@@ -415,7 +419,7 @@ export default function DataRiver() {
     ctx.textBaseline = 'middle'
 
     // headers
-    ctx.fillStyle = 'rgba(239,233,221,0.42)'
+    ctx.fillStyle = 'rgba(232,240,248,0.44)'
     ctx.textAlign = 'left'
     ctx.fillText('PRODUCERS', 10, 14)
     ctx.fillText(`TOPIC orders · ${P} partitions`, x0, 14)
@@ -425,13 +429,13 @@ export default function DataRiver() {
     // producers
     const prodY = [0.32, 0.5, 0.68].map((f) => top + (bot - top) * f)
     ;['web', 'app', 'pos'].forEach((name, i) => {
-      ctx.strokeStyle = 'rgba(239,233,221,0.28)'
-      ctx.fillStyle = '#131416'
+      ctx.strokeStyle = 'rgba(0,229,255,0.34)'
+      ctx.fillStyle = '#0c0f14'
       ctx.beginPath()
-      ctx.roundRect(xP - 22, prodY[i] - 9, 44, 18, 5)
+      ctx.roundRect(xP - 22, prodY[i] - 9, 44, 18, 3)
       ctx.fill()
       ctx.stroke()
-      ctx.fillStyle = 'rgba(239,233,221,0.7)'
+      ctx.fillStyle = 'rgba(242,245,248,0.78)'
       ctx.textAlign = 'center'
       ctx.fillText(name, xP, prodY[i] + 0.5)
     })
@@ -443,7 +447,7 @@ export default function DataRiver() {
       const y = laneY(p)
       const part = s.parts[p]
       const hot = part.backlog > 20_000 && p === hotP && part.backlog > lagTotal * 0.5
-      ctx.strokeStyle = 'rgba(239,233,221,0.1)'
+      ctx.strokeStyle = 'rgba(232,240,248,0.1)'
       ctx.lineWidth = 1
       ctx.beginPath()
       ctx.moveTo(x0, y)
@@ -452,17 +456,17 @@ export default function DataRiver() {
       const len = (x1 - x0) * Math.min(1, Math.log10(1 + part.backlog) / scale)
       if (part.backlog > 1) {
         const g = ctx.createLinearGradient(x1 - len, 0, x1, 0)
-        g.addColorStop(0, hot ? 'rgba(255,107,94,0.05)' : 'rgba(226,169,72,0.04)')
-        g.addColorStop(1, hot ? 'rgba(255,107,94,0.55)' : 'rgba(226,169,72,0.42)')
+        g.addColorStop(0, hot ? 'rgba(255,61,0,0.06)' : 'rgba(200,255,0,0.05)')
+        g.addColorStop(1, hot ? 'rgba(255,61,0,0.65)' : 'rgba(200,255,0,0.5)')
         ctx.fillStyle = g
         ctx.fillRect(x1 - len, y - 3, len, 6)
       }
-      ctx.fillStyle = 'rgba(239,233,221,0.4)'
+      ctx.fillStyle = 'rgba(232,240,248,0.42)'
       ctx.textAlign = 'right'
       ctx.fillText(`p${p}`, x0 - 8, y + 0.5)
       if (P <= 12 || p === hotP) {
         ctx.textAlign = 'left'
-        ctx.fillStyle = hot ? '#ff8f84' : 'rgba(239,233,221,0.5)'
+        ctx.fillStyle = hot ? '#ff5c33' : 'rgba(232,240,248,0.52)'
         if (part.backlog > 50) ctx.fillText(num(part.backlog), x1 + 6, y + 0.5)
       }
     }
@@ -471,7 +475,7 @@ export default function DataRiver() {
     members.forEach((m, i) => {
       const my = memberY(i)
       for (const p of m.parts) {
-        ctx.strokeStyle = m.alive && !rebal ? `rgba(226,169,72,${0.12 + 0.35 * m.util})` : 'rgba(239,233,221,0.06)'
+        ctx.strokeStyle = m.alive && !rebal ? `rgba(200,255,0,${0.12 + 0.36 * m.util})` : 'rgba(232,240,248,0.06)'
         ctx.lineWidth = 1
         ctx.beginPath()
         ctx.moveTo(x1 + (P <= 12 ? 44 : 6), laneY(p))
@@ -484,25 +488,25 @@ export default function DataRiver() {
     members.forEach((m, i) => {
       const my = memberY(i)
       const idle = m.alive && !rebal && m.parts.length === 0
-      ctx.fillStyle = '#131416'
+      ctx.fillStyle = '#0c0f14'
       ctx.strokeStyle = !m.alive
-        ? '#ff6b5e'
+        ? '#ff3d4a'
         : rebal
-          ? `rgba(245,197,66,${0.45 + 0.4 * Math.sin(s.t * 9)})`
+          ? `rgba(255,184,0,${0.48 + 0.4 * Math.sin(s.t * 9)})`
           : idle
-            ? 'rgba(239,233,221,0.18)'
-            : `rgba(226,169,72,${0.45 + 0.55 * m.util})`
+            ? 'rgba(232,240,248,0.18)'
+            : `rgba(200,255,0,${0.42 + 0.58 * m.util})`
       ctx.setLineDash(idle ? [3, 3] : [])
       ctx.beginPath()
-      ctx.roundRect(xc - 34, my - cH / 2, 68, cH, 5)
+      ctx.roundRect(xc - 34, my - cH / 2, 68, cH, 3)
       ctx.fill()
       ctx.stroke()
       ctx.setLineDash([])
       if (m.alive && !rebal && m.util > 0) {
-        ctx.fillStyle = `rgba(226,169,72,${0.16 + 0.2 * m.util})`
+        ctx.fillStyle = `rgba(200,255,0,${0.14 + 0.22 * m.util})`
         ctx.fillRect(xc - 33, my - cH / 2 + 1, 66 * m.util, cH - 2)
       }
-      ctx.fillStyle = !m.alive ? '#ff8f84' : idle ? 'rgba(239,233,221,0.35)' : 'rgba(239,233,221,0.85)'
+      ctx.fillStyle = !m.alive ? '#ff6b76' : idle ? 'rgba(232,240,248,0.35)' : 'rgba(242,245,248,0.88)'
       ctx.textAlign = 'center'
       if (cH >= 11) ctx.fillText(!m.alive ? 'dead' : `c-${m.id}`, xc, my + 0.5)
     })

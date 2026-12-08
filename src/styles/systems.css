@@ -32,15 +32,15 @@
   min-width: 0;
   padding: 14px;
   border: 1px solid var(--line);
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.012);
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.015);
 }
 .panel__k {
   display: block;
   margin-bottom: 10px;
   font-family: var(--mono);
   font-size: 10px;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--fg-3);
 }
@@ -55,7 +55,7 @@
   gap: 8px;
   padding: 5px 11px;
   border: 1px solid var(--line-2);
-  border-radius: 999px;
+  border-radius: 2px;
   font-family: var(--mono);
   font-size: 10.5px;
   letter-spacing: 0.1em;
@@ -63,19 +63,19 @@
 }
 .status--good {
   color: var(--good);
-  border-color: rgba(126, 231, 135, 0.3);
+  border-color: rgba(34, 229, 139, 0.35);
 }
 .status--warn {
   color: var(--warn);
-  border-color: rgba(245, 197, 66, 0.3);
+  border-color: rgba(255, 184, 0, 0.35);
 }
 .status--bad {
-  color: #ff7a7a;
-  border-color: rgba(255, 77, 77, 0.35);
+  color: var(--bad);
+  border-color: rgba(255, 61, 74, 0.4);
 }
 .status--accent {
-  color: var(--accent-2);
-  border-color: rgba(var(--accent-rgb), 0.35);
+  color: var(--accent);
+  border-color: rgba(var(--accent-rgb), 0.4);
 }
 
 .metrics {
@@ -84,12 +84,15 @@
   gap: 1px;
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 2px;
   background: var(--line);
 }
 .metrics--6 {
   grid-template-columns: repeat(6, minmax(0, 1fr));
   margin-top: 14px;
+}
+.metrics--5 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 .metrics--4 {
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1511,5 +1514,131 @@
 @media (max-width: 760px) {
   .river__canvas {
     height: 320px;
+  }
+}
+
+/* ── SYS-08 · SIGNAL NET (LIVE NEURAL NETWORK LAB) ────────── */
+.snet {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.snet__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.85fr);
+  gap: 14px;
+  align-items: stretch;
+}
+.snet__stage {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.snet__field {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  max-height: 410px;
+  border: 1px solid var(--line-2);
+  background: #080a0d;
+  cursor: crosshair;
+}
+.snet__legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--fg-2);
+}
+.snet__dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+.snet__dot--pos {
+  background: #c8ff00;
+}
+.snet__dot--neg {
+  background: #ff3d00;
+}
+.snet__hint {
+  margin-left: auto;
+  color: var(--fg-3);
+}
+.snet__side {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.snet__panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.snet__topo {
+  width: 100%;
+  flex: 1;
+  min-height: 210px;
+  border: 1px solid var(--line);
+}
+.snet__spark {
+  width: 100%;
+  height: 112px;
+  border: 1px solid var(--line);
+}
+.snet__controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 14px 18px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+
+/* Sharp Neon Carbon overrides for shared demo controls */
+.seg,
+.chip,
+.chips .chip,
+.zl__stage,
+.river__canvas,
+.lab__canvas {
+  border-radius: 2px !important;
+}
+.seg button {
+  border-radius: 2px !important;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+.seg button.is-on {
+  background: var(--accent) !important;
+  color: var(--on-accent) !important;
+  font-weight: 700;
+}
+.chip.is-on {
+  border-color: var(--accent) !important;
+  background: var(--accent-soft) !important;
+  color: var(--accent) !important;
+}
+.copy__tok--jargon,
+.copy__tok--hedge {
+  color: var(--warn);
+}
+
+@media (max-width: 960px) {
+  .metrics--5 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .snet__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .snet__field {
+    max-height: 340px;
   }
 }

@@ -84,11 +84,11 @@ function FlowCanvas({ inp, m }: { inp: In; m: ReturnType<typeof model> }) {
     for (let x = w; x >= 0; x -= 8) ctx.lineTo(x, cy + half(x))
     ctx.closePath()
     const g = ctx.createLinearGradient(0, 0, w, 0)
-    g.addColorStop(0, 'rgba(237,237,234,0.035)')
-    g.addColorStop(1, 'rgba(226,169,72,0.07)')
+    g.addColorStop(0, 'rgba(0,229,255,0.03)')
+    g.addColorStop(1, 'rgba(200,255,0,0.09)')
     ctx.fillStyle = g
     ctx.fill()
-    ctx.strokeStyle = 'rgba(237,237,234,0.16)'
+    ctx.strokeStyle = 'rgba(232,240,248,0.16)'
     ctx.lineWidth = 1
     ctx.stroke()
 
@@ -98,22 +98,22 @@ function FlowCanvas({ inp, m }: { inp: In; m: ReturnType<typeof model> }) {
     ctx.font = '500 10px "Geist Mono Variable", ui-monospace, monospace'
     gates.forEach((gx, k) => {
       ctx.setLineDash([3, 4])
-      ctx.strokeStyle = k === 3 ? 'rgba(226,169,72,0.6)' : 'rgba(237,237,234,0.22)'
+      ctx.strokeStyle = k === 3 ? 'rgba(200,255,0,0.72)' : 'rgba(232,240,248,0.2)'
       ctx.beginPath()
       ctx.moveTo(gx, cy - half(gx) - 6)
       ctx.lineTo(gx, cy + half(gx) + 6)
       ctx.stroke()
       ctx.setLineDash([])
-      ctx.fillStyle = k === 3 ? '#f0bd64' : 'rgba(237,237,234,0.55)'
+      ctx.fillStyle = k === 3 ? '#c8ff00' : 'rgba(232,240,248,0.55)'
       ctx.textAlign = 'center'
       ctx.fillText(names[k], gx, 16)
       ctx.font = '600 13px "Geist Mono Variable", ui-monospace, monospace'
-      ctx.fillStyle = k === 3 ? '#f0bd64' : 'rgba(237,237,234,0.92)'
+      ctx.fillStyle = k === 3 ? '#c8ff00' : 'rgba(242,245,248,0.92)'
       ctx.fillText(num(counts[k], counts[k] < 10 ? 1 : 0), gx, 33)
       ctx.font = '500 10px "Geist Mono Variable", ui-monospace, monospace'
       if (k < 3) {
         const mx = (gx + gates[k + 1]) / 2
-        ctx.fillStyle = 'rgba(237,237,234,0.4)'
+        ctx.fillStyle = 'rgba(0,229,255,0.65)'
         ctx.fillText(`→ ${pct(rates[k], 1)}`, mx, cy + half(mx) + 18)
       }
     })
@@ -136,8 +136,8 @@ function FlowCanvas({ inp, m }: { inp: In; m: ReturnType<typeof model> }) {
         p.life -= dt * 1.1
         if (p.life <= 0 || p.y > h + 10) ps.current.splice(i, 1)
         else {
-          ctx.fillStyle = `rgba(237,237,234,${0.22 * p.life})`
-          ctx.fillRect(p.x, p.y, 1.6, 1.6)
+          ctx.fillStyle = `rgba(255,61,0,${0.32 * p.life})`
+          ctx.fillRect(p.x, p.y, 1.8, 1.8)
         }
         continue
       }
@@ -159,13 +159,13 @@ function FlowCanvas({ inp, m }: { inp: In; m: ReturnType<typeof model> }) {
       }
       const y = cy + p.rel * half(p.x)
       if (p.stage === 3) {
-        ctx.fillStyle = '#e2a948'
+        ctx.fillStyle = '#c8ff00'
         ctx.beginPath()
-        ctx.arc(p.x, y, 2.4, 0, Math.PI * 2)
+        ctx.arc(p.x, y, 2.5, 0, Math.PI * 2)
         ctx.fill()
       } else {
-        ctx.fillStyle = `rgba(237,237,234,${0.35 + p.stage * 0.2})`
-        ctx.fillRect(p.x, y, 1.8, 1.8)
+        ctx.fillStyle = p.stage === 2 ? 'rgba(0,229,255,0.85)' : `rgba(232,240,248,${0.38 + p.stage * 0.2})`
+        ctx.fillRect(p.x, y, 1.9, 1.9)
       }
     }
     ctx.textAlign = 'center'
@@ -177,7 +177,7 @@ function FlowCanvas({ inp, m }: { inp: In; m: ReturnType<typeof model> }) {
         won.current.splice(i, 1)
         continue
       }
-      ctx.fillStyle = `rgba(240,189,100,${wv.t})`
+      ctx.fillStyle = `rgba(200,255,0,${wv.t})`
       ctx.fillText(`+${money(inp.value)}`, wv.x + 14, wv.y - (1 - wv.t) * 26 - 6)
     }
     if (ps.current.length > 600) ps.current.splice(0, ps.current.length - 600)

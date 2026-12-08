@@ -1,15 +1,55 @@
-import { useEffect, useRef, useState, type RefObject } from 'react'
+import { useEffect, useRef, useState, type PointerEvent, type ReactNode, type RefObject } from 'react'
 import { hero, offers, personas, profile } from '../content/profile'
 import { X } from '../components/XRay'
-import { ZelligeWall, type WallInfo } from '../zellige/Wall'
-import { TILINGS } from '../zellige/geometry'
+import { CarbonReactor } from '../carbon/CarbonReactor'
 import { setPersona, usePersona, personaStore } from '../lib/persona'
-import { useStore } from '../lib/store'
+import { ui, useStore } from '../lib/store'
 import { Rich } from '../components/Rich'
 import { toast } from '../components/toast'
-import { num } from '../lib/format'
+import { sfx } from '../lib/audio'
+import { triggerCutIn } from '../components/CutIn'
 
-/** Architect's dimension line — measures the headline live. */
+/** Magnetic button that physically pulls toward the cursor and flashes an anime katana sheen. */
+function MagneticLink({
+  href,
+  className,
+  cursor,
+  onClick,
+  children,
+}: {
+  href: string
+  className: string
+  cursor: string
+  onClick?: () => void
+  children: ReactNode
+}) {
+  const ref = useRef<HTMLAnchorElement>(null)
+  const onMove = (e: PointerEvent<HTMLAnchorElement>) => {
+    const el = ref.current
+    if (!el || e.pointerType !== 'mouse') return
+    const r = el.getBoundingClientRect()
+    const dx = ((e.clientX - r.left) / r.width - 0.5) * 14
+    const dy = ((e.clientY - r.top) / r.height - 0.5) * 10
+    el.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`
+  }
+  const onLeave = () => {
+    if (ref.current) ref.current.style.transform = ''
+  }
+  return (
+    <a
+      ref={ref}
+      href={href}
+      className={`mag ${className}`}
+      data-cursor={cursor}
+      onPointerMove={onMove}
+      onPointerLeave={onLeave}
+      onClick={onClick}
+    >
+      {children}
+    </a>
+  )
+}
+
 function Dimension({ target }: { target: RefObject<HTMLElement | null> }) {
   const [w, setW] = useState(0)
   useEffect(() => {
@@ -23,64 +63,118 @@ function Dimension({ target }: { target: RefObject<HTMLElement | null> }) {
     <div className="dim" style={{ width: w || undefined }} aria-hidden="true">
       <span className="dim__tick" />
       <span className="dim__line" />
-      <span className="dim__label">{w} px · measured live</span>
+      <span className="dim__label">{w} px // live caliper</span>
       <span className="dim__line" />
       <span className="dim__tick" />
     </div>
   )
 }
 
+function ScrambleWord({ text }: { text: string }) {
+  const [shown, setShown] = useState(text)
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const glyphs = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/#'
+    let frame = 0
+    const total = 24
+    const id = window.setInterval(() => {
+      frame++
+      const progress = frame / total
+      const out = text
+        .split('')
+        .map((ch, idx) => {
+          if (ch === ' ' || ch === '.') return ch
+          if (idx / text.length < progress) return ch
+          return glyphs[(frame * 7 + idx * 13) % glyphs.length]
+        })
+        .join('')
+      setShown(out)
+      if (frame >= total) {
+        setShown(text)
+        clearInterval(id)
+      }
+    }, 30)
+    return () => clearInterval(id)
+  }, [text])
+  return <>{shown}</>
+}
+
+const TICKER = [
+  '09 LIVE ENGINES IN-TAB',
+  'RAW WEBGL2 DOMAIN SINGULARITY',
+  'LIVE MLP NEURAL NETWORK',
+  'KAFKA DATA RIVER + HYPERLOGLOG',
+  'DISTRIBUTED CHAOS LAB',
+  'BAYESIAN A/B ENGINE',
+  'PROCEDURAL WEB AUDIO SYNTH',
+  'ZERO TEMPLATES · ZERO UI KITS',
+]
+
 export function Hero() {
   const titleRef = useRef<HTMLHeadingElement>(null)
-  const [info, setInfo] = useState<WallInfo | null>(null)
   const p = usePersona()
   const changedAt = useStore(personaStore, (s) => s.changedAt)
-  const T = TILINGS['488']
+
   const pick = (id: (typeof personas)[number]['id']) => {
     const next = p.id === id ? 'any' : id
     setPersona(next)
     const np = personas.find((x) => x.id === next)!
-    if (next !== 'any') toast(`Page re-composed for ${np.short}.`, 'accent')
+    ui.set({ activeSystem: np.order[0] })
+    sfx.tick(next === 'any' ? 0.9 : 1.18)
+    if (next !== 'any') {
+      triggerCutIn('READER PROTOCOL CALIBRATED', `${np.label.toUpperCase()} MODE`, next === 'cto' ? 'cyan' : 'volt', false)
+      toast(`Deck & brief recalibrated for ${np.short}.`, 'accent')
+    }
   }
 
   return (
-    <section id="hero" className="hero" data-section="hero" data-label="Index">
-      <div className="wrap">
+    <section id="hero" className="hero" data-section="hero" data-label="00 // DOMAIN">
+      {/* Oversized anime kinetic background watermark */}
+      <div className="hero__ghost" aria-hidden="true">
+        <span>SAAD</span>
+        <span lang="ar">مْعلّم</span>
+      </div>
+
+      <div className="wrap hero__wrap">
         <div className="hero__grid">
           <div className="hero__text">
             <div className="hero__kicker">
-              <span>{profile.name}</span>
+              <span className="hero__act">ACT 00</span>
+              <span className="hero__kicker-code">{profile.codename}</span>
               <span className="hero__kicker-sep hide-sm" />
               <span className="hide-sm">{profile.role}</span>
               <span className="hero__kicker-sep" />
               <span className="hero__avail">
-                <span className="led led--ok led--pulse" />
+                <span className="led led--accent led--pulse" />
                 {profile.availability}
               </span>
             </div>
 
             <X
               title="Pattern interrupt"
-              note="Outcome first, job title never. The promise (‘sells’) is in the first line; the craft (‘zellige’) is the only coloured, italic phrase — the eye lands on the difference."
+              note="Outcome first, job title never. Tri-layer kinetic display type with hollow architectural stroke and chromatic volt-crimson impact."
               place="r"
               className="hero__titlewrap"
             >
               <h1 className="hero__title" ref={titleRef}>
-                {hero.lines.map((l, i) => (
-                  <span className="hero__line" key={l} style={{ ['--i' as string]: i }}>
-                    <span>{l}</span>
-                  </span>
-                ))}
-                <span className="hero__line" style={{ ['--i' as string]: hero.lines.length }}>
-                  <em>{hero.punch}</em>
+                <span className="hero__line" style={{ ['--i' as string]: 0 }}>
+                  <span data-text="SYSTEMS THAT">SYSTEMS THAT</span>
+                </span>
+                <span className="hero__line hero__line--stroke" style={{ ['--i' as string]: 1 }}>
+                  <span data-text="SCALE. SOFTWARE">SCALE. SOFTWARE</span>
+                </span>
+                <span className="hero__line hero__line--punch" style={{ ['--i' as string]: 2 }}>
+                  <em data-text={hero.punch}>
+                    <ScrambleWord text={hero.punch} />
+                  </em>
                 </span>
               </h1>
             </X>
             <Dimension target={titleRef} />
 
             <X
-              title="Authority by precedent"
-              note="Instead of listing adjectives, borrow seven centuries of authority: maâlem means master. The reader files me under ‘craftsman’ before reading a single claim."
+              title="Authority by capability"
+              note="Zero vague adjectives. Frames architecture, streaming data, ML and conversion closing as one unified craft."
               place="r"
               className="xr--fit"
             >
@@ -88,23 +182,24 @@ export function Hero() {
                 <Rich text={p.sub} />
               </p>
             </X>
+
             <div className="hero__ctas">
-              <a href="#work" className="btn btn--primary" data-cursor="proof">
+              <MagneticLink href="#work" className="btn btn--primary" cursor="enter deck" onClick={() => sfx.tick(1.15)}>
                 {p.cta} <span aria-hidden="true">↓</span>
-              </a>
-              <a href="#contact" className="btn btn--ghost" data-cursor="let's go">
-                Start a project
-              </a>
+              </MagneticLink>
+              <MagneticLink href="#contact" className="btn btn--crimson" cursor="commission" onClick={() => sfx.tick()}>
+                Scope a project <span aria-hidden="true">→</span>
+              </MagneticLink>
             </div>
 
             <X
               title="Message–market fit"
-              note="One click re-composes the page for the reader: the intro, the call to action, the order of the systems and the recommended engagement. Same proof, ordered by what this reader values."
+              note="One switch recalibrates the entire portfolio live with an anime cut-in: intro copy, CTA, Command Deck priority, and spotlighted offer."
               place="r"
               className="xr--fit"
             >
               <div className="persona" role="group" aria-label="Tailor this page for your role">
-                <span className="persona__k">Tailor this page for</span>
+                <span className="persona__k">CALIBRATE VIEW FOR</span>
                 <div className="persona__opts">
                   {personas
                     .filter((x) => x.id !== 'any')
@@ -114,7 +209,7 @@ export function Hero() {
                         className={`persona__b ${p.id === x.id ? 'is-on' : ''}`}
                         aria-pressed={p.id === x.id}
                         onClick={() => pick(x.id)}
-                        data-cursor="tailor"
+                        data-cursor="calibrate"
                       >
                         {x.label}
                       </button>
@@ -123,57 +218,48 @@ export function Hero() {
               </div>
               {p.id !== 'any' && changedAt > 0 && (
                 <p className="persona__note" key={changedAt}>
-                  Re-composed for {p.short}: intro rewritten · systems re-ordered ·{' '}
-                  {offers.find((o) => o.id === p.featured)?.name} recommended.
+                  CALIBRATED FOR {p.short.toUpperCase()} · Command Deck re-prioritized ·{' '}
+                  {offers.find((o) => o.id === p.featured)?.name} spotlighted.
                 </p>
               )}
             </X>
           </div>
 
           <X
-            title="Un-copyable identity"
-            note="A template can’t produce this: it’s computed from a 1925 geometric method, lit in a custom shader, and rooted in where I’m from. Memorable beats ‘clean’."
+            title="Un-copyable proof-of-craft"
+            note="Full-bleed raw WebGL2 GLSL ES 3.00 volumetric Domain Singularity with rotating 8-fold Khatam sacred geometry and live RGB chromatic dispersion. Click to trigger a Black Flash impact."
             place="it"
             className="hero__wall"
           >
-            <ZelligeWall tiling="488" onInfo={setInfo} />
-            <div className="hero__plaque">
-              <span className="hero__plaque-word">maâlem</span>
-              <span className="hero__plaque-ar" lang="ar">
-                مْعلّم
-              </span>
-              <p>
-                <i>n.</i>a master craftsman. In Fès, the highest title of the trade — earned at the workbench, recognised
-                by the work.
-              </p>
-            </div>
-            <p className="hero__fig">
-              Fig. 1 — {T.name}, {T.fold}, θ {T.theta}°
-              {info ? (
-                <>
-                  {' '}
-                  · <b>{num(info.tiles)} pieces</b>, one rule
-                </>
-              ) : null}{' '}
-              · live WebGL — move the lantern.
-            </p>
+            <CarbonReactor />
           </X>
         </div>
 
         <X
           title="Specificity > adjectives"
-          note="No ‘passionate’, no ‘innovative’. Countable claims the visitor can verify on this same page — every number here is literally true."
+          note="Every metric is verifiable right inside your DevTools — nine live engines, zero UI libraries, raw shaders."
           place="tr"
         >
           <dl className="hero__stats">
-            {hero.stats.map((s) => (
-              <div key={s.label} className="hero__stat" data-rv>
+            {hero.stats.map((s, idx) => (
+              <div key={s.label} className="hero__stat" data-rv style={{ ['--d' as string]: `${idx * 70}ms` }}>
                 <dt>{s.value}</dt>
                 <dd>{s.label}</dd>
               </div>
             ))}
           </dl>
         </X>
+      </div>
+
+      {/* Diagonal kinetic anime marquee banner */}
+      <div className="slash-ticker" aria-hidden="true">
+        <div className="slash-ticker__track">
+          {[...TICKER, ...TICKER].map((item, i) => (
+            <span key={i}>
+              <i>◆</i> {item}
+            </span>
+          ))}
+        </div>
       </div>
     </section>
   )

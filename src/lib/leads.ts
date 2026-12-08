@@ -46,6 +46,7 @@ export const DEMO_DOMAIN: Record<string, 'arch' | 'growth' | 'sales'> = {
   thissite: 'arch',
   zellige: 'arch',
   datariver: 'arch',
+  signalnet: 'arch',
 }
 
 const FLAG_POINTS: Record<string, number> = {
@@ -57,6 +58,7 @@ const FLAG_POINTS: Record<string, number> = {
   terminal: 4,
   xray: 4,
   blueprint: 3,
+  overclock: 5,
   persona: 6,
 }
 
@@ -97,7 +99,7 @@ export function computeScore(s: LeadState) {
   for (const [k, on] of Object.entries(s.flags)) {
     if (!on) continue
     const p = FLAG_POINTS[k] ?? 0
-    if (k === 'terminal' || k === 'xray' || k === 'blueprint') affinity += p
+    if (k === 'terminal' || k === 'xray' || k === 'blueprint' || k === 'overclock') affinity += p
     else intent += p
   }
   const parts = {

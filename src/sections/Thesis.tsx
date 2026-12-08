@@ -213,7 +213,7 @@ function RuleDiagram({ active }: { active: string | null }) {
 export function Thesis() {
   const [active, setActive] = useState<string | null>(null)
   return (
-    <section id="thesis" className="section thesis" data-section="thesis" data-label="01 — The rule">
+    <section id="thesis" className="section thesis" data-section="thesis" data-label="01 // THE RULE">
       <div className="wrap">
         <SectionHead n="01" kicker="The rule" ar="القاعدة" fold={8} title={<>One rule. <em>A thousand pieces.</em></>} />
         <X

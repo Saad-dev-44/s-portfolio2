@@ -3,6 +3,9 @@ import { Frieze } from '../zellige/ornament'
 import { mastery } from '../content/profile'
 import { SectionHead } from '../components/SectionHead'
 import { X } from '../components/XRay'
+import { focusSystem, ui } from '../lib/store'
+import { scrollToId } from '../lib/scroll'
+import { sfx } from '../lib/audio'
 
 function Seal() {
   const pts = (r: number, rot: number) =>
@@ -21,70 +24,82 @@ function Seal() {
       <polygon points={pts(24, 0)} />
       <circle cx="50" cy="50" r="7" />
       <text>
-        <textPath href="#sealpath">MAÂLEM · SYSTEMS × GROWTH · VERIFIED BY THE WORK ·</textPath>
+        <textPath href="#sealpath">MAÂLEM · NEON CARBON · VERIFIED LIVE ·</textPath>
       </text>
     </svg>
   )
 }
 
 export function Mastery() {
-  const paper = useRef<HTMLDivElement>(null)
+  const plate = useRef<HTMLDivElement>(null)
 
   const tilt = (e: PointerEvent<HTMLDivElement>) => {
-    const el = paper.current
+    const el = plate.current
     if (!el || e.pointerType !== 'mouse') return
     const r = el.getBoundingClientRect()
     const x = (e.clientX - r.left) / r.width - 0.5
     const y = (e.clientY - r.top) / r.height - 0.5
-    el.style.setProperty('--rx', `${(-y * 5).toFixed(2)}deg`)
-    el.style.setProperty('--ry', `${(x * 7).toFixed(2)}deg`)
+    el.style.setProperty('--rx', `${(-y * 6).toFixed(2)}deg`)
+    el.style.setProperty('--ry', `${(x * 8).toFixed(2)}deg`)
     el.style.setProperty('--gx', `${((x + 0.5) * 100).toFixed(1)}%`)
     el.style.setProperty('--gy', `${((y + 0.5) * 100).toFixed(1)}%`)
   }
   const untilt = () => {
-    paper.current?.style.setProperty('--rx', '0deg')
-    paper.current?.style.setProperty('--ry', '0deg')
+    plate.current?.style.setProperty('--rx', '0deg')
+    plate.current?.style.setProperty('--ry', '0deg')
+  }
+
+  const openProof = (href: string) => {
+    sfx.tick(1.15)
+    if (href.startsWith('#sys-')) {
+      focusSystem(href)
+      scrollToId(ui.get().systemsView === 'bay' ? 'work' : href.slice(1))
+    } else if (href.startsWith('#')) {
+      scrollToId(href.slice(1))
+    }
   }
 
   return (
-    <section id="mastery" className="section transcript" data-section="mastery" data-label="04 — Mastery">
+    <section id="mastery" className="section transcript" data-section="mastery" data-label="04 // VERIFIED DOSSIER">
       <div className="wrap transcript__wrap">
         <div className="transcript__copy">
           <SectionHead
             n="04"
             ar="الإتقان"
             fold={10}
-            kicker="Mastery"
+            kicker="Verified Dossier"
             title={
               <>
-                Titles are given.
+                Resumes claim.
                 <br />
-                <em>Mastery is shown.</em>
+                <em>Systems prove.</em>
               </>
             }
           />
           <X
-            title="Verifiable authority"
-            note="The certificate format borrows the weight of an institution; the links make it impossible to fake. Every claim on it opens a running system."
+            title="Executable authority"
+            note="Instead of PDF credentials anyone can embellish, every single line on this machined dossier plate launches a live system you can stress-test right now."
             place="tr"
           >
             <p className="transcript__lead" data-rv>
-              In the guilds of Fès, a maâlem’s rank was read in the walls they left behind. Mine are on this page: nine
-              disciplines, each one linked to a working system you can open, stress and judge for yourself.
+              In the historic guilds of Fès, a maâlem’s rank was read directly in the craft left behind. Mine is forged into
+              this page: ten disciplines, every single one wired straight to executable proof you can break, benchmark and judge.
             </p>
           </X>
           <p className="transcript__lead transcript__lead--dim" data-rv>
-            The learning never stops — that is the edge. New tools, same rule: master it, ship it, make it pay.
+            Tools evolve every quarter. First-principles mastery compounds forever: architect it, forge it, make it pay.
           </p>
         </div>
 
         <div className="transcript__stage" onPointerMove={tilt} onPointerLeave={untilt}>
-          <div className="paper" ref={paper} data-rv>
+          <div className="paper" ref={plate} data-rv>
             <div className="paper__glare" />
             <Frieze height={16} className="paper__frieze" />
             <header className="paper__head">
               <div>
-                <span className="paper__k">{mastery.issuer}</span>
+                <span className="paper__k">
+                  {mastery.issuer} · SERIAL {mastery.serial}
+                </span>
                 <h3>{mastery.title}</h3>
               </div>
               <span className="paper__seal" aria-hidden="true">
@@ -93,20 +108,20 @@ export function Mastery() {
             </header>
             <dl className="paper__meta">
               <div>
-                <dt>Holder</dt>
+                <dt>Operator</dt>
                 <dd>{mastery.holder}</dd>
               </div>
               <div>
-                <dt>Rank</dt>
+                <dt>Classification</dt>
                 <dd>{mastery.rank}</dd>
               </div>
               <div>
-                <dt>Standard</dt>
+                <dt>Verification</dt>
                 <dd>{mastery.standard}</dd>
               </div>
               <div>
-                <dt>Disciplines</dt>
-                <dd>{mastery.disciplines.length}, each with live proof</dd>
+                <dt>Coverage</dt>
+                <dd>{mastery.disciplines.length} disciplines · live bays</dd>
               </div>
             </dl>
             <table className="paper__table">
@@ -114,8 +129,8 @@ export function Mastery() {
                 <tr>
                   <th>Code</th>
                   <th>Discipline</th>
-                  <th className="hide-sm">Proof</th>
-                  <th>Level</th>
+                  <th className="hide-sm">Live Proof</th>
+                  <th>Status</th>
                 </tr>
               </thead>
               <tbody>
@@ -124,11 +139,11 @@ export function Mastery() {
                     <td className="mono">{c.code}</td>
                     <td>{c.name}</td>
                     <td className="hide-sm">
-                      <a className="paper__proof" href={c.href} data-cursor="open">
+                      <button className="paper__proof" onClick={() => openProof(c.href)} data-cursor="mount bay">
                         {c.proof} ↗
-                      </a>
+                      </button>
                     </td>
-                    <td className="paper__grade">Master</td>
+                    <td className="paper__grade">VERIFIED</td>
                   </tr>
                 ))}
               </tbody>
@@ -136,12 +151,12 @@ export function Mastery() {
             <footer className="paper__foot">
               <div>
                 <span className="paper__k">Standing</span>
-                <b>Maâlem</b>
-                <span className="paper__small">the highest rank of the trade</span>
+                <b>MAÂLEM</b>
+                <span className="paper__small">earned at the workbench</span>
               </div>
               <div className="paper__sign">
                 <span className="paper__signature">{mastery.holder}</span>
-                <span className="paper__k">Countersigned by eight running systems</span>
+                <span className="paper__k">Countersigned by 09 live systems</span>
               </div>
             </footer>
             <Frieze height={16} className="paper__frieze paper__frieze--b" />

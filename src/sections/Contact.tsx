@@ -6,6 +6,7 @@ import { X } from '../components/XRay'
 import { leads, computeScore, stageOf, track } from '../lib/leads'
 import { toast } from '../components/toast'
 import { hankin, pathOf } from '../zellige/ornament'
+import { sfx } from '../lib/audio'
 
 /** The brief as a star: every answer sets one quarter of it. Four answers, one finished piece. */
 function BriefStar({ step }: { step: number }) {
@@ -37,7 +38,7 @@ function BriefStar({ step }: { step: number }) {
 
 type Step = 0 | 1 | 2 | 3 | 4
 
-const QUESTIONS = ['What are we building?', 'Roughly what budget?', 'When does it need to exist?', 'Where do I send the plan?']
+const QUESTIONS = ['What are we engineering?', 'Roughly what budget?', 'When does it need to ship?', 'Where should I send the plan?']
 
 export function Contact() {
   const [step, setStep] = useState<Step>(0)
@@ -61,6 +62,7 @@ export function Contact() {
 
   const pick = (setter: (v: string) => void, v: string, next: Step) => {
     setter(v)
+    sfx.tick(1 + next * 0.08)
     track.flag('formStart', 'Started the project brief')
     window.setTimeout(() => setStep(next), 180)
   }
@@ -80,12 +82,13 @@ export function Contact() {
     `Timeline: ${timeline || '—'}`,
     msg ? `\nNotes:\n${msg}` : null,
     '',
-    `— sent from your portfolio · session lead score ${score} (${stage})`,
+    `— sent from neon-carbon portfolio · session lead score ${score} (${stage})`,
   ]
     .filter((l) => l !== null)
     .join('\n')
 
   const send = () => {
+    sfx.unlock()
     track.flag('formSent', 'Sent a project brief')
     const subject = `BRIEF-${id} · ${need}${name ? ` · ${name}` : ''}`
     window.location.href = `mailto:${profile.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(brief)}`
@@ -93,6 +96,7 @@ export function Contact() {
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(brief)
+      sfx.tick(1.2)
       toast('Brief copied — paste it anywhere.', 'accent')
       track.flag('formSent', 'Copied the project brief')
     } catch {
@@ -102,6 +106,7 @@ export function Contact() {
   const copyEmail = async () => {
     try {
       await navigator.clipboard.writeText(profile.email)
+      sfx.tick(1.2)
       toast(`${profile.email} copied`, 'accent')
     } catch {
       /* ignore */
@@ -110,7 +115,7 @@ export function Contact() {
   }
 
   return (
-    <section id="contact" className="section contact" data-section="contact" data-label="07 — The close">
+    <section id="contact" className="section contact" data-section="contact" data-label="07 // COMMISSION BRIEF">
       <div className="wrap contact__wrap">
         <div className="contact__left">
           <SectionHead

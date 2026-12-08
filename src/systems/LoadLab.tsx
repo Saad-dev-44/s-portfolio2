@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { unlock } from '../lib/achievements'
+import { sfx } from '../lib/audio'
+import { triggerCutIn } from '../components/CutIn'
 import { Metric, Seg, Slider, Toggle } from '../components/ui'
 import { useCanvas, useInView, useLoop } from '../lib/hooks'
 import { mmss, num, pct } from '../lib/format'
@@ -342,7 +344,7 @@ export default function LoadLab() {
       const x = a[0] + (b[0] - a[0]) * p.t
       const y = a[1] + (b[1] - a[1]) * p.t
       ctx.fillStyle =
-        p.seg >= 3 ? (p.kind === 'hit' ? '#7ee787' : p.kind === 'db' ? '#6ea8ff' : '#ededea') : 'rgba(237,237,234,0.85)'
+        p.seg >= 3 ? (p.kind === 'hit' ? '#c8ff00' : p.kind === 'db' ? '#00e5ff' : '#f2f5f8') : 'rgba(232,240,248,0.85)'
       ctx.beginPath()
       ctx.arc(x, y, 1.9, 0, Math.PI * 2)
       ctx.fill()
@@ -355,19 +357,19 @@ export default function LoadLab() {
     // clients
     for (let k = 0; k < 14; k++) {
       const a = (k / 14) * Math.PI * 2 + s.t * 0.3
-      ctx.fillStyle = 'rgba(237,237,234,0.5)'
+      ctx.fillStyle = 'rgba(232,240,248,0.5)'
       ctx.fillRect(L.client[0] + Math.cos(a) * 14 - 1, L.client[1] + Math.sin(a) * 22 - 1, 2, 2)
     }
-    ctx.fillStyle = 'rgba(237,237,234,0.6)'
+    ctx.fillStyle = 'rgba(232,240,248,0.6)'
     ctx.fillText('CLIENTS', L.client[0], L.client[1] - 34)
-    ctx.fillStyle = s.t < s.spikeUntil ? '#f0bd64' : 'rgba(237,237,234,0.9)'
+    ctx.fillStyle = s.t < s.spikeUntil ? '#ff4d00' : '#c8ff00'
     ctx.fillText(`${num(lambda)} rps`, L.client[0], L.client[1] + 40)
 
     // LB
-    box(ctx, L.lb[0], L.lb[1], 52, 30, 'rgba(237,237,234,0.5)')
-    ctx.fillStyle = 'rgba(237,237,234,0.9)'
+    box(ctx, L.lb[0], L.lb[1], 52, 30, 'rgba(232,240,248,0.5)')
+    ctx.fillStyle = 'rgba(242,245,248,0.92)'
     ctx.fillText('LB', L.lb[0], L.lb[1] + 3.5)
-    ctx.fillStyle = 'rgba(237,237,234,0.45)'
+    ctx.fillStyle = 'rgba(232,240,248,0.45)'
     ctx.fillText(cf.strategy === 'rr' ? 'round-robin' : 'least-conn', L.lb[0], L.lb[1] + 30)
 
     // servers
@@ -375,48 +377,48 @@ export default function LoadLab() {
       const [x, y] = L.servers[i]
       const util = Math.min(1, sv.rho)
       const col = !sv.alive
-        ? '#ff4d4d'
+        ? '#ff3d4a'
         : sv.booting > 0
-          ? 'rgba(237,237,234,0.35)'
+          ? 'rgba(232,240,248,0.35)'
           : util > 0.85
-            ? '#ff4d4d'
+            ? '#ff3d4a'
             : util > 0.6
-              ? '#f5c542'
-              : '#7ee787'
+              ? '#ffb800'
+              : '#c8ff00'
       ctx.setLineDash(sv.booting > 0 ? [3, 3] : [])
-      box(ctx, x, y, 72, 24, col, !sv.alive ? 'rgba(255,77,77,0.08)' : undefined)
+      box(ctx, x, y, 72, 24, col, !sv.alive ? 'rgba(255,61,74,0.1)' : undefined)
       ctx.setLineDash([])
       if (sv.alive && sv.booting <= 0) {
         ctx.fillStyle = col
-        ctx.globalAlpha = 0.22
+        ctx.globalAlpha = 0.2
         ctx.fillRect(x - 35, y - 11, 70 * util, 22)
         ctx.globalAlpha = 1
       }
-      ctx.fillStyle = sv.alive ? 'rgba(237,237,234,0.92)' : '#ff7070'
+      ctx.fillStyle = sv.alive ? 'rgba(242,245,248,0.92)' : '#ff6b76'
       ctx.textAlign = 'left'
       ctx.fillText(`app-${sv.id}`, x - 30, y + 3.5)
       ctx.textAlign = 'right'
-      ctx.fillStyle = 'rgba(237,237,234,0.55)'
+      ctx.fillStyle = 'rgba(232,240,248,0.58)'
       ctx.fillText(!sv.alive ? (sv.healthy ? 'DOWN?' : 'DEAD') : sv.booting > 0 ? 'boot' : pct(util, 0), x + 31, y + 3.5)
       ctx.textAlign = 'center'
       if (sv.q > 1 && sv.alive) {
-        ctx.fillStyle = 'rgba(245,197,66,0.8)'
+        ctx.fillStyle = 'rgba(255,184,0,0.85)'
         ctx.fillRect(x - 36, y + 14, 72 * Math.min(1, sv.q / QMAX), 2)
       }
     })
 
     // cache
     ctx.globalAlpha = cf.cache ? 1 : 0.3
-    box(ctx, L.cache[0], L.cache[1], 60, 26, cf.cache ? '#7ee787' : 'rgba(237,237,234,0.3)')
-    ctx.fillStyle = 'rgba(237,237,234,0.9)'
+    box(ctx, L.cache[0], L.cache[1], 60, 26, cf.cache ? '#c8ff00' : 'rgba(232,240,248,0.3)')
+    ctx.fillStyle = 'rgba(242,245,248,0.92)'
     ctx.fillText('cache', L.cache[0], L.cache[1] + 3.5)
-    ctx.fillStyle = 'rgba(237,237,234,0.45)'
+    ctx.fillStyle = 'rgba(232,240,248,0.45)'
     ctx.fillText(cf.cache ? `hit ${pct(cf.hit, 0)}` : 'off', L.cache[0], L.cache[1] + 28)
     ctx.globalAlpha = 1
 
     // db cylinder
     const dbu = Math.min(1, s.dbRho)
-    const dcol = dbu > 0.9 ? '#ff4d4d' : dbu > 0.65 ? '#f5c542' : '#6ea8ff'
+    const dcol = dbu > 0.9 ? '#ff3d4a' : dbu > 0.65 ? '#ffb800' : '#00e5ff'
     const [dx, dy] = L.db
     ctx.strokeStyle = dcol
     ctx.lineWidth = 1.2
@@ -431,9 +433,9 @@ export default function LoadLab() {
     ctx.globalAlpha = 0.18
     ctx.fillRect(dx - 28, dy + 16 - 32 * dbu, 56, 32 * dbu)
     ctx.globalAlpha = 1
-    ctx.fillStyle = 'rgba(237,237,234,0.92)'
+    ctx.fillStyle = 'rgba(242,245,248,0.92)'
     ctx.fillText('postgres', dx, dy + 3)
-    ctx.fillStyle = 'rgba(237,237,234,0.5)'
+    ctx.fillStyle = 'rgba(232,240,248,0.5)'
     ctx.fillText(`${pct(Math.min(s.dbRho, 9.99), 0)} load`, dx, dy + 40)
 
     // sparkline
@@ -444,8 +446,8 @@ export default function LoadLab() {
       sctx.clearRect(0, 0, ss.w, ss.h)
       const H = s.hist
       const maxP = Math.max(200, ...H.map((x) => x.p99))
-      sctx.lineWidth = 1.4
-      sctx.strokeStyle = '#e2a948'
+      sctx.lineWidth = 1.5
+      sctx.strokeStyle = '#c8ff00'
       sctx.beginPath()
       H.forEach((pt, i) => {
         const x = (i / 119) * ss.w
@@ -454,7 +456,7 @@ export default function LoadLab() {
         else sctx.moveTo(x, y)
       })
       sctx.stroke()
-      sctx.fillStyle = 'rgba(255,77,77,0.35)'
+      sctx.fillStyle = 'rgba(255,61,74,0.4)'
       H.forEach((pt, i) => {
         if (pt.err > 0.005) {
           const x = (i / 119) * ss.w
@@ -492,12 +494,15 @@ export default function LoadLab() {
     if (!target) return
     if (!target.alive) {
       Object.assign(target, newServer(target.id, BOOT))
+      sfx.tick(1.1)
       addLog(`app-${target.id} rebooting…`)
       return
     }
     target.alive = false
     target.deadFor = 0
+    sfx.alert()
     unlock('chaos')
+    triggerCutIn('CHAOS INJECTION // LOAD LAB', `APP-${target.id} TERMINATED`, 'crimson', true)
     addLog(`chaos · app-${target.id} killed (LB hasn’t noticed yet)`, 'bad')
   }
 

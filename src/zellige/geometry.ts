@@ -145,6 +145,7 @@ export type Palette = {
 }
 
 export const PALETTES: Palette[] = [
+  { id: 'carbon', name: 'Neon Carbon', ground: '#06080d', c1: '#d9ff00', c2: '#00f0ff', c3: '#ff003c', strip: '#030407', grout: '#151c29' },
   { id: 'fes', name: 'Fès', ground: '#ece4d2', c1: '#0d6a55', c2: '#1d3c86', c3: '#c48a2c', strip: '#16191c', grout: '#b7ae9c' },
   { id: 'majorelle', name: 'Majorelle', ground: '#f1ece2', c1: '#4b3fd0', c2: '#2b7a5c', c3: '#e2bb39', strip: '#14143a', grout: '#c3bcae' },
   { id: 'tetouan', name: 'Tétouan', ground: '#eeece6', c1: '#2f7d4f', c2: '#111614', c3: '#c9a44b', strip: '#0f1412', grout: '#bdb8ac' },

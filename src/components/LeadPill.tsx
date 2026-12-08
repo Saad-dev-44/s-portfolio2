@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
-import { useStore } from '../lib/store'
+import { ui, useStore, focusSystem } from '../lib/store'
 import { leads, computeScore, stageOf } from '../lib/leads'
 import { useTween } from '../lib/hooks'
 import { scrollToId } from '../lib/scroll'
 import { hankin, pathOf } from '../zellige/ornament'
+import { sfx } from '../lib/audio'
 
 const STAR = pathOf(hankin(8, 17.5, 52).star)
 
-/** Always-on lead score readout. The site is scoring you — openly. */
+/** Always-on behavioral lead score telemetry capsule. Click opens SYS-05 Lead Radar. */
 export function LeadPill() {
   const s = useStore(leads, (x) => x)
   const { total } = computeScore(s)
@@ -20,7 +21,7 @@ export function LeadPill() {
   const lastLen = useRef(0)
 
   useEffect(() => {
-    const on = () => setVisible(scrollY > innerHeight * 0.7)
+    const on = () => setVisible(scrollY > innerHeight * 0.55)
     on()
     addEventListener('scroll', on, { passive: true })
     return () => removeEventListener('scroll', on)
@@ -38,11 +39,17 @@ export function LeadPill() {
     }
   }, [s.events])
 
+  const openRadar = () => {
+    sfx.tick(1.1)
+    focusSystem('leadradar')
+    scrollToId(ui.get().systemsView === 'bay' ? 'work' : 'sys-leadradar')
+  }
+
   return (
     <button
       className={`leadpill ${visible ? 'is-visible' : ''} stage-${st.name.replace(/\W/g, '').toLowerCase()}`}
-      onClick={() => scrollToId('sys-leadradar')}
-      data-cursor="why?"
+      onClick={openRadar}
+      data-cursor="inspect"
       aria-label={`Your lead score is ${total} out of 100, stage ${st.name}. Open Lead Radar.`}
     >
       <span className="leadpill__ring">
@@ -53,7 +60,7 @@ export function LeadPill() {
         <b>{Math.round(shown)}</b>
       </span>
       <span className="leadpill__text">
-        <span className="leadpill__k">Your lead score</span>
+        <span className="leadpill__k">LEAD TELEMETRY</span>
         <span className="leadpill__v">{st.name}</span>
       </span>
       <span className={`leadpill__flash ${flash ? 'is-on' : ''}`}>{flash ?? lastFlash.current}</span>
