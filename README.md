@@ -1,61 +1,60 @@
-# Saad Bhalil — NEON CARBON // MK.IV
+# Saad Bhalil — Carbon Atelier
 
-> Systems that scale. Software that sells.
+> Engineering depth. Commercial gravity.
 
-The **Neon Carbon** edition of Saad Bhalil's portfolio (`branch: neon-carbon`) — built from first principles for a systems architect, data/ML engineer, and growth operator. Zero templates, zero UI kits, zero 3D/ML/audio npm libraries: React 19, strict TypeScript, raw WebGL2 GLSL ES 3.00 raymarching, pure-TypeScript neural networks & probabilistic sketches, and a procedural Web Audio synthesizer.
+A bespoke, zero-template portfolio engineered from first principles for **Saad Bhalil** (*Systems Architect & Growth Engineer*). Built around an editorial luxury hardware aesthetic with three live material finishes, a raw WebGL2 studio-lit 3D kinetic sculpture, and interactive proof suites that execute real distributed systems, neural networks, and unit-economics models directly in the browser.
 
-**Stack:** Vite 8 · React 19 · TypeScript (strict) · Vanilla CSS · Raw WebGL2 SDF · Hand-written Canvas2D · Procedural Web Audio API  
-**Backend:** None — 100% static bundle, deploys anywhere.
-
----
-
-## Highlights
-
-### 1. CNC Carbon Ignition & Live 3D WebGL2 Carbon Reactor (`Hero`)
-- First visit opens behind two forged-carbon bulkhead doors split by an Acid Volt (`#C8FF00`) laser seam (skip instantly on click/key, bypassed under `prefers-reduced-motion`).
-- The Hero centerpiece is a live **~5 KB raw WebGL2 GLSL ES 3.00 3D Signed Distance Field (SDF) Raymarcher** rendering a chamfered octagonal forged-carbon monolith with carved 8-fold Moroccan star channels, orbiting gyroscopic telemetry rings, and a procedural **anisotropic 2×2 twill carbon-fiber backplate**.
-- Move the pointer to steer specular light; **click anywhere on the core to detonate an electromagnetic shockwave**; switch live between `CARBON`, `THERMAL`, and `WIRE` shader modes. Includes a full 3D-projected Canvas2D fallback when WebGL2 is absent.
-
-### 2. Command Deck — Nine Live Interactive Systems
-Reordered dynamically by the visitor's Reader Calibration (`Founder` · `Growth lead` · `CTO` · `Hiring`), navigable via keys `1`–`9` or expanded all at once via `[ COMMAND BAY | EXPAND ALL 9 ]`:
-
-| # | System | What it proves |
-|---|---|---|
-| SYS-08 | **Signal Net** *(new)* | Live in-browser 2-hidden-layer MLP neural network with analytical backpropagation, Adam optimizer, L2 decay, continuous decision-boundary heatmap, live synapse weight topology, and **click-to-inject live training points** across 4 non-linear datasets. |
-| SYS-07 | **Data River** | Partitioned Kafka streaming log, consumer group rebalances, hot-key partition skew, at-least-once double-counting vs exactly-once transactions, and real **HyperLogLog** (4 KB) + **Count-Min sketch** verified live against exact answers. |
-| SYS-02 | **Load Lab** | Distributed M/M/1 queueing cluster with live p50/p99 latency sparkline, cache hit tuning, traffic spikes, and chaos engineering (click any server to kill it mid-traffic). |
-| SYS-00 | **Zellige Engine** | Computational geometry (Hankin's polygons-in-contact) across 6 tilings in raw WebGL2 with a flagship **Neon Carbon** glaze palette alongside Fès, Chefchaouen, Majorelle, Tétouan, and Sahara. |
-| SYS-01 | **Funnel Engine** | Deterministic cohort unit-economics & 12-month P&L simulator with sensitivity ranking and real-time particle conversion flow. |
-| SYS-03 | **Split Mind** | Bayesian A/B testing engine (exact Beta-Binomial posteriors + Monte Carlo Marsaglia–Tsang gamma sampling for `P(B>A)` and expected loss). |
-| SYS-04 | **Copy Forge** | Conversion copywriting scorer & live rewrite engine analyzing clarity, power verbs, jargon, hedging, and hooks. |
-| SYS-05 | **Lead Radar** | On-device real-time visitor intent scoring (`Cold → Warm → Hot → Sales-ready`) with zero network calls and 1-click wipe. |
-| SYS-06 | **This Site** | Live FPS, DOM nodes, JS heap, real compile-time gzipped bundle metrics, interactive architecture diagram, and Architecture Decision Records (ADRs). |
-
-### 3. Procedural Web Audio Synth (`SFX`)
-Toggle `SFX` in the command bar (or run `sfx` in the terminal) to arm a zero-asset procedural Web Audio synthesizer generating mechanical rotary clicks, sub-bass reactor shockwaves, chaos node-kill alarms, achievement chords, and overclock turbine spool-ups.
-
-### 4. Three Full-System Modes & Hidden Protocols
-
-| Trigger | Protocol |
-|---|---|
-| `P`, Konami (`↑↑↓↓←→←→BA`), or `sudo psychopath` | **Thermal Overclock / Psychopath Mode** — redlines the entire portfolio into molten thermal carbon, switches the 3D Reactor to Thermal Overdrive, and mounts a live floating **Performance Oscilloscope HUD** (FPS waveform, pointer velocity `px/s`, DOM count, coordinates). |
-| `X` | **X-Ray Mode** — annotates every conversion psychology and pricing architecture decision live on the page. |
-| `B` | **CAD Blueprint Inspector** — turns the page into an aerospace cyan schematic with live box-model and typography calipers under the pointer. |
-| `⌘K` / `Ctrl+K`, `/` or `` ` `` | **Command Shell (`saad.sys`)** — try `help`, `neofetch`, `open signalnet`, `sudo psychopath`, `sfx`, `score`, `achievements`, `darija`, `hire`. |
-| DevTools console | Run `hire()` or `overclock()`. |
+**Stack:** Vite 8 · React 19 · TypeScript (strict) · Vanilla CSS · Raw WebGL2 GLSL ES 3.00 · Hand-written Canvas2D · Web Audio API  
+**Backend:** None — 100% static client bundle, deploys instantly to Vercel or any edge CDN.
 
 ---
 
-## Run Locally
+## Signature Architecture & Interactive Experiences
 
-Requires Node 22.12+.
+### 1. Three Material Finishes (`AtelierBar`)
+Switch the entire material palette, specular rim lighting, and 3D shader environment live in the top bar (or via `⌘K`):
+- **Obsidian Gold** — Deep brushed carbon (`#09090B`) with warm 18k champagne gold (`#D9B372`) specular accents.
+- **Neon Carbon** — Forged carbon (`#07080A`) with kinetic acid-volt (`#C9FF3B`) & electric cyan (`#38BDF8`) telemetry.
+- **Titanium Day** — Warm architectural alabaster (`#F4F3EF`) with machined graphite ink and bronze detailing.
+
+### 2. Studio-Lit 3D Kinetic Monolith (`src/webgl/LiquidMonolith.tsx`)
+- Raw **WebGL2 GLSL ES 3.00 Signed Distance Field (SDF)** raymarched sculpture with anisotropic metallic sheen, Fresnel rim lighting, soft studio AO, and 360° pointer drag inertia.
+- Smoothly morphs in real time between three geometric forms linked to Saad's core disciplines:
+  - `01 · Gyro Equilibrium` — Distributed Systems & Streaming Data
+  - `02 · Möbius Ribbon` — Applied ML & Decision Engines
+  - `03 · Parabolic Lens` — Conversion & Revenue Architecture
+- Includes an automatic high-DPI Canvas2D fallback when WebGL2 is unavailable.
+
+### 3. The Revenue × Architecture Twin Engine (`#twin`)
+An interactive laminar-flow simulation and executive calculator demonstrating how technical latency, stream backpressure, and ML intent routing compound directly into monthly ARR:
+- Tune **Monthly Traffic**, **Base Conversion Rate**, and **Customer LTV**.
+- Toggle **Edge Cache & Sub-40ms UI**, **Kafka Stream Backpressure**, and **Behavioral Lead Routing**, or trigger a **6× Viral Launch** stress test to watch p99 latency and revenue lift respond live.
+
+### 4. Four Live Proof Suites (`#labs`)
+Self-contained engineering sandboxes running real algorithms at 60fps:
+1. **01 · Stream & Sketch Engine** — 6-partition Kafka event pipeline comparing a 1 KB **HyperLogLog** probabilistic sketch against an exact `Set` counter in real time, with worker crash & lag recovery simulation.
+2. **02 · Self-Healing Mesh** — Interactive distributed topology (`Edge Anycast → API Nodes → Redis / Primary DB`). Click any API node to sever or heal it while inspecting live circuit-breaker rerouting and p99 latency.
+3. **03 · Neural Intent Plane** — Pure-TypeScript 2-hidden-layer MLP trained live in the browser via analytical backpropagation and the **Adam** optimizer. Click anywhere on the decision plane to drop new Buyer or Churn training points and watch the boundary adapt.
+4. **04 · Bayesian & Copy Studio** — Exact Beta-Binomial posterior density curves with Monte Carlo `P(B > A)` superiority sampling alongside a live **Headline Signal Analyzer**.
+
+### 5. Full-Stack Slice, Multi-Currency Commissions & Concierge (`#stack`, `#commissions`, `#concierge`)
+- **Vertical Stack Architecture** — Interactive 4-layer inspection (`Demand → Interface → Services → Streaming Data & ML`) paired with a 4-phase delivery cadence.
+- **Transparent Commissions** — Fixed-scope engagements switchable live across **USD (`$`)**, **EUR (`€`)**, and **MAD (`DH`)** with built-in risk reversal.
+- **30-Second Commission Concierge** — Interactive scope configurator generating a formatted executive dossier (`COMMISSION MEMO // SB-2026-XXXX`) with an auto-prescribed Week-1 sprint plan, 1-click clipboard copy, and direct email dispatch.
+- **Spotlight Command Palette (`⌘K` / `Ctrl+K`) & Typography Calipers (`I`)** — Instant keyboard navigation across suites, finishes, currency modes, and live DOM bounding-box inspection.
+
+---
+
+## Local Development
+
+Requires **Node.js 22.12+**.
 
 ```bash
 npm install
 npm run dev
 ```
 
-Production build & preview:
+Typecheck & production build:
 
 ```bash
 npm run build
@@ -64,4 +63,6 @@ npm run preview
 
 ---
 
-All copy lives in [`src/content/profile.ts`](src/content/profile.ts) — search for `EDIT ME` to update contact details, socials, and real offers before deployment.
+## Customization
+
+All profile details, discipline metrics, stack layers, currencies, and commission tiers live in [`src/data/portfolio.ts`](src/data/portfolio.ts).

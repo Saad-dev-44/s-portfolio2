@@ -1,0 +1,196 @@
+import { useEffect, useState } from 'react'
+import { SAAD } from '../data/portfolio'
+import { appStore, notify, scrollToSection, setFinish, useStore, type FinishId } from '../core/state'
+import { acoustic, toggleSound } from '../core/sound'
+
+const NAV_ITEMS = [
+  { id: 'simulator', label: 'Twin Engine' },
+  { id: 'suites', label: 'Live Suites' },
+  { id: 'architecture', label: 'Stack' },
+  { id: 'commissions', label: 'Commissions' },
+  { id: 'concierge', label: 'Concierge' },
+] as const
+
+const FINISHES: { id: FinishId; label: string; swatch: string }[] = [
+  { id: 'obsidian', label: 'Obsidian Gold', swatch: '#e5c07b' },
+  { id: 'neon', label: 'Neon Carbon', swatch: '#c8ff2e' },
+  { id: 'titanium', label: 'Titanium Day', swatch: '#d94426' },
+]
+
+function useCasablancaClock() {
+  const read = () =>
+    new Intl.DateTimeFormat('en-GB', {
+      timeZone: SAAD.timezone,
+      hour: '2-digit',
+      minute: '2-digit',
+    }).format(new Date())
+  const [time, setTime] = useState(read)
+  useEffect(() => {
+    const id = window.setInterval(() => setTime(read()), 15000)
+    return () => clearInterval(id)
+  }, [])
+  return time
+}
+
+export function AtelierBar() {
+  const finish = useStore(appStore, (s) => s.finish)
+  const sound = useStore(appStore, (s) => s.sound)
+  const active = useStore(appStore, (s) => s.activeSection)
+  const time = useCasablancaClock()
+  const [scrolled, setScrolled] = useState(false)
+  const [progress, setProgress] = useState(0)
+
+  useEffect(() => {
+    let raf = 0
+    const onScroll = () => {
+      cancelAnimationFrame(raf)
+      raf = requestAnimationFrame(() => {
+        const max = document.documentElement.scrollHeight - window.innerHeight
+        setProgress(max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0)
+        setScrolled(window.scrollY > 24)
+      })
+    }
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    return () => {
+      cancelAnimationFrame(raf)
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+    }
+  }, [])
+
+  const handleFinish = (f: FinishId, label: string) => {
+    setFinish(f)
+    acoustic.tap(f === 'neon' ? 1.18 : f === 'titanium' ? 1.08 : 0.96)
+    notify(`Finish · ${label}`)
+  }
+
+  const handleSound = () => {
+    const on = toggleSound()
+    notify(on ? 'Acoustic micro-feedback enabled' : 'Acoustic feedback muted')
+  }
+
+  return (
+    <header className={`atelier-bar ${scrolled ? 'is-scrolled' : ''}`} id="atelier-header">
+      <div className="atelier-bar__progress" style={{ transform: `scaleX(${progress})` }} aria-hidden="true" />
+      <div className="container atelier-bar__inner">
+        <a
+          href="#hero"
+          className="brand"
+          id="brand-home-link"
+          onClick={(e) => {
+            e.preventDefault()
+            acoustic.tap()
+            scrollToSection('hero')
+          }}
+        >
+          <span className="brand__monogram" aria-hidden="true">
+            {SAAD.monogram}
+          </span>
+          <span className="brand__meta">
+            <span className="brand__name">{SAAD.name}</span>
+            <span className="brand__status">
+              <i className="status-dot" />
+              {SAAD.countryCode} {time} · {SAAD.availability}
+            </span>
+          </span>
+        </a>
+
+        <nav className="dock-nav" aria-label="Primary navigation">
+          {NAV_ITEMS.map((item) => (
+            <a
+              key={item.id}
+              href={`#${item.id}`}
+              id={`nav-${item.id}`}
+              className={`dock-nav__link ${active === item.id ? 'is-active' : ''}`}
+              onClick={(e) => {
+                e.preventDefault()
+                acoustic.tap(1.05)
+                scrollToSection(item.id)
+              }}
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
+
+        <div className="atelier-bar__actions">
+          <div className="finish-picker" role="group" aria-label="Material finish">
+            {FINISHES.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                id={`finish-${f.id}`}
+                className={`finish-picker__btn ${finish === f.id ? 'is-active' : ''}`}
+                onClick={() => handleFinish(f.id, f.label)}
+                title={`Finish: ${f.label}`}
+                aria-label={`Switch finish to ${f.label}`}
+                aria-pressed={finish === f.id}
+              >
+                <span style={{ background: f.swatch }} />
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            id="toggle-sound-btn"
+            className={`icon-pill ${sound ? 'is-active' : ''}`}
+            onClick={handleSound}
+            aria-pressed={sound}
+            aria-label="Toggle acoustic feedback"
+            title="Acoustic micro-feedback"
+          >
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path
+                d="M3 6.2H5.6L9.2 3.2V12.8L5.6 9.8H3V6.2Z"
+                stroke="currentColor"
+                strokeWidth="1.3"
+                strokeLinejoin="round"
+              />
+              {sound ? (
+                <path
+                  d="M11.4 5.4C12.3 6.2 12.8 7.1 12.8 8C12.8 8.9 12.3 9.8 11.4 10.6"
+                  stroke="currentColor"
+                  strokeWidth="1.3"
+                  strokeLinecap="round"
+                />
+              ) : (
+                <path d="M11.2 6.4L13.6 9.6M13.6 6.4L11.2 9.6" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+              )}
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            id="open-palette-btn"
+            className="cmd-trigger"
+            onClick={() => {
+              acoustic.tap(1.1)
+              appStore.set({ paletteOpen: true })
+            }}
+            aria-label="Open command palette"
+            title="Command Palette (⌘K)"
+          >
+            <kbd>⌘K</kbd>
+          </button>
+
+          <a
+            href="#concierge"
+            id="header-commission-cta"
+            className="btn-luxe btn-luxe--primary btn-luxe--sm"
+            onClick={(e) => {
+              e.preventDefault()
+              acoustic.tap(1.12)
+              scrollToSection('concierge')
+            }}
+          >
+            <span>Commission</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+    </header>
+  )
+}
