@@ -1,250 +1,331 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { appStore, recordInteraction, useStore } from '../core/state'
+import { appStore, recordInteraction, sayWhisper, scrollToSection, useStore } from '../core/state'
 import { acoustic } from '../core/sound'
+import { SalesPin } from '../components/SalesPin'
 
 interface Particle {
-  t: number
-  lane: number
-  speed: number
-  dropped: boolean
-  dropX: number
-  dropY: number
+  x: number
+  y: number
+  px: number
+  py: number
+  vx: number
   vy: number
+  lane: number
+  kind: 'traffic' | 'qualified' | 'dropped'
+  alpha: number
 }
 
-function fmtMoney(n: number): string {
+function fmtCompactMoney(n: number): string {
   if (n >= 1_000_000) return `$${(n / 1_000_000).toFixed(2)}M`
-  if (n >= 10_000) return `$${Math.round(n / 1000).toLocaleString('en-US')}k`
-  return `$${Math.round(n).toLocaleString('en-US')}`
+  if (n >= 1_000) return `$${Math.round(n / 1_000).toLocaleString('en-US')}k`
+  return `$${Math.round(n)}`
 }
 
 export function TwinSimulator() {
   const finish = useStore(appStore, (s) => s.finish)
 
-  // Commercial levers
   const [visitors, setVisitors] = useState(120_000)
-  const [baseCvr, setBaseCvr] = useState(2.4)
-  const [dealValue, setDealValue] = useState(1200)
+  const [baseConv, setBaseConv] = useState(2.4)
+  const [ltv, setLtv] = useState(1_200)
 
-  // Architectural levers
   const [edgeCache, setEdgeCache] = useState(true)
-  const [streamQueue, setStreamQueue] = useState(true)
+  const [streamBackpressure, setStreamBackpressure] = useState(true)
   const [intentRouting, setIntentRouting] = useState(true)
   const [viralSpike, setViralSpike] = useState(false)
+  const [preset, setPreset] = useState<'saas' | 'viral' | 'legacy' | 'enterprise'>('saas')
 
-  const cvRef = useRef<HTMLCanvasElement>(null)
+  const stageRef = useRef<HTMLDivElement>(null)
+  const canvasRef = useRef<HTMLCanvasElement>(null)
 
-  const model = useMemo(() => {
-    const effectiveVisitors = visitors * (viralSpike ? 6 : 1)
-
-    // Latency computation (ms)
-    let p99 = viralSpike ? 1340 : 390
-    if (edgeCache) p99 = viralSpike ? Math.round(p99 * 0.28) : 34
-    if (streamQueue && viralSpike) p99 = Math.max(28, Math.round(p99 * 0.32))
-
-    // Packet/checkout drop rate during overload
-    let dropRate = 0
-    if (viralSpike) {
-      dropRate = 0.36
-      if (edgeCache) dropRate -= 0.12
-      if (streamQueue) dropRate -= 0.24
-      dropRate = Math.max(0, dropRate)
-    } else if (!edgeCache && visitors > 400_000) {
-      dropRate = 0.06
+  const applyPreset = (id: 'saas' | 'viral' | 'legacy' | 'enterprise') => {
+    setPreset(id)
+    acoustic.confirm()
+    recordInteraction()
+    if (id === 'saas') {
+      setVisitors(120_000)
+      setBaseConv(2.4)
+      setLtv(1_200)
+      setEdgeCache(true)
+      setStreamBackpressure(true)
+      setIntentRouting(true)
+      setViralSpike(false)
+      sayWhisper('PRESET · SAAS', 'Tuned Series-A stack: 34ms p99, zero dropped packets, compounding revenue.')
+    } else if (id === 'viral') {
+      setVisitors(140_000)
+      setBaseConv(2.6)
+      setLtv(950)
+      setEdgeCache(true)
+      setStreamBackpressure(true)
+      setIntentRouting(true)
+      setViralSpike(true)
+      sayWhisper('VIRAL SURGE', '840,000 visits hitting the gate at once. Try turning Edge Cache OFF if you enjoy horror movies.')
+    } else if (id === 'legacy') {
+      setVisitors(110_000)
+      setBaseConv(2.1)
+      setLtv(1_400)
+      setEdgeCache(false)
+      setStreamBackpressure(false)
+      setIntentRouting(false)
+      setViralSpike(false)
+      sayWhisper('LEGACY STACK', 'Oof. Watch those red particles draining straight into your competitor’s Stripe account.')
+    } else {
+      setVisitors(45_000)
+      setBaseConv(1.9)
+      setLtv(4_800)
+      setEdgeCache(true)
+      setStreamBackpressure(true)
+      setIntentRouting(true)
+      setViralSpike(false)
+      sayWhisper('HIGH-TICKET B2B', 'At $4,800 LTV, even a +0.5% conversion lift prints six figures per quarter.')
     }
+  }
 
-    // Conversion multiplier from sub-second UX + predictive lead routing
-    const speedFactor = p99 <= 60 ? 1.18 : p99 <= 220 ? 1.04 : p99 <= 600 ? 0.88 : 0.66
-    const routingFactor = intentRouting ? 1.22 : 1.0
-    const effectiveCvr = (baseCvr / 100) * speedFactor * routingFactor
+  const metrics = useMemo(() => {
+    const effectiveTraffic = viralSpike ? visitors * 6 : visitors
+    const rawLatency = 390 + (viralSpike ? 430 : 0)
+    const p99 = Math.max(
+      24,
+      Math.round(rawLatency * (edgeCache ? 0.24 : 1) * (streamBackpressure ? 0.56 : 1)),
+    )
 
-    const survivingVisitors = effectiveVisitors * (1 - dropRate)
-    const deals = survivingVisitors * effectiveCvr
-    const monthlyRev = deals * dealValue
+    const dropRate =
+      viralSpike && !streamBackpressure
+        ? edgeCache
+          ? 0.22
+          : 0.44
+        : !edgeCache && p99 > 340
+          ? 0.14
+          : 0.004
 
-    // Baseline comparison (no architectural upgrades under current traffic)
-    const rawP99 = viralSpike ? 1340 : 390
-    const rawDrop = viralSpike ? 0.36 : visitors > 400_000 ? 0.06 : 0
-    const rawSpeedFactor = rawP99 <= 60 ? 1.18 : rawP99 <= 220 ? 1.04 : rawP99 <= 600 ? 0.88 : 0.66
-    const baselineRev = effectiveVisitors * (1 - rawDrop) * (baseCvr / 100) * rawSpeedFactor * dealValue
+    const latencyBoost = p99 <= 55 ? 1.18 : p99 <= 130 ? 1.07 : p99 <= 280 ? 0.94 : 0.74
+    const routingBoost = intentRouting ? 1.22 : 1.0
+    const effectiveConv = baseConv * latencyBoost * routingBoost
 
-    const protectedDelta = Math.max(0, monthlyRev - baselineRev)
+    const survivingVisitors = effectiveTraffic * (1 - dropRate)
+    const customers = Math.round(survivingVisitors * (effectiveConv / 100))
+    const monthlyRev = customers * ltv
+
+    const naiveDrop = viralSpike ? 0.44 : 0.14
+    const naiveConv = baseConv * (viralSpike ? 0.72 : 0.76)
+    const naiveRev = effectiveTraffic * (1 - naiveDrop) * (naiveConv / 100) * ltv
+
+    const potentialZeroLossRev = effectiveTraffic * (Math.max(effectiveConv, baseConv * 1.18 * 1.22) / 100) * ltv
+    const leakedMonthly = Math.max(0, potentialZeroLossRev - monthlyRev)
+    const lift = Math.max(0, monthlyRev - naiveRev)
+
+    let roast = 'Laminar equilibrium: sub-50ms edge delivery + behavioral routing is capturing maximum cohort LTV.'
+    if (viralSpike && (!edgeCache || !streamBackpressure)) {
+      roast = `Going 6× viral without ${!edgeCache ? 'Edge Caching' : 'Kafka Backpressure'}? Bold strategy — you’re paying AWS to serve timeouts to ${Math.round(dropRate * 100)}% of your buyers.`
+    } else if (!edgeCache && !intentRouting) {
+      roast = `At ${p99}ms p99 with unsegmented leads, 1 in 4 impatient buyers closes the tab before your hero font finishes loading.`
+    } else if (!intentRouting) {
+      roast = 'Fast infra, blind funnel: your reps are spending equal energy on $0 window-shoppers and ready-to-sign VPs.'
+    }
 
     return {
-      effectiveVisitors,
+      effectiveTraffic,
       p99,
       dropRate,
-      effectiveCvr: effectiveCvr * 100,
-      deals,
+      effectiveConv,
+      customers,
       monthlyRev,
-      protectedDelta,
+      annualArr: monthlyRev * 12,
+      lift,
+      leakedMonthly,
+      roast,
     }
-  }, [visitors, baseCvr, dealValue, edgeCache, streamQueue, intentRouting, viralSpike])
+  }, [visitors, baseConv, ltv, edgeCache, streamBackpressure, intentRouting, viralSpike])
 
-  const liveModel = useRef(model)
-  liveModel.current = model
+  const simRef = useRef({ metrics, finish, edgeCache, streamBackpressure, intentRouting, viralSpike, visible: true })
+  simRef.current = { ...simRef.current, metrics, finish, edgeCache, streamBackpressure, intentRouting, viralSpike }
 
   useEffect(() => {
-    const cv = cvRef.current
-    if (!cv) return
-    const ctx = cv.getContext('2d')
+    const el = stageRef.current
+    if (!el) return
+    const io = new IntersectionObserver(
+      (entries) => {
+        simRef.current.visible = entries[0]?.isIntersecting ?? true
+      },
+      { threshold: 0.01 },
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+    const ctx = canvas.getContext('2d')
     if (!ctx) return
 
-    let visible = true
-    let w = 1
-    let h = 1
-    let dpr = 1
-
-    const fit = () => {
-      const r = cv.getBoundingClientRect()
-      w = Math.max(1, r.width)
-      h = Math.max(1, r.height)
-      dpr = Math.min(2, window.devicePixelRatio || 1)
-      cv.width = Math.round(w * dpr)
-      cv.height = Math.round(h * dpr)
-    }
-    fit()
-    const ro = new ResizeObserver(fit)
-    ro.observe(cv)
-    const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting), { rootMargin: '100px' })
-    io.observe(cv)
-
-    const particles: Particle[] = Array.from({ length: 72 }, (_, i) => ({
-      t: i / 72,
-      lane: (i % 7) / 6 - 0.5,
-      speed: 0.24 + (i % 5) * 0.035,
-      dropped: false,
-      dropX: 0,
-      dropY: 0,
-      vy: 0,
-    }))
-
+    const particles: Particle[] = []
     let raf = 0
-    let last = performance.now()
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-    const loop = (now: number) => {
-      raf = requestAnimationFrame(loop)
-      if (!visible || document.hidden) {
-        last = now
-        return
-      }
-      const dt = Math.min(0.05, (now - last) / 1000)
-      last = now
-      const m = liveModel.current
-
-      const styles = getComputedStyle(document.documentElement)
-      const accent = styles.getPropertyValue('--accent').trim() || '#e5c07b'
-      const ink = styles.getPropertyValue('--ink').trim() || '#f4f3ef'
-      const inkMuted = styles.getPropertyValue('--ink-3').trim() || '#5f6470'
-      const line = styles.getPropertyValue('--border-strong').trim() || 'rgba(255,255,255,0.14)'
-
-      ctx.save()
-      ctx.scale(dpr, dpr)
-      ctx.clearRect(0, 0, w, h)
-
-      const cy = h * 0.52
-      const stages = [w * 0.08, w * 0.36, w * 0.66, w * 0.92]
-      const stageLabels = ['ACQUISITION', 'EDGE & STREAM', 'QUALIFICATION', 'REVENUE']
-
-      // Envelope width narrows cleanly like a laminar nozzle
-      const spreadAt = (nx: number) => {
-        const startSpread = h * 0.32
-        const endSpread = h * (0.09 + Math.min(0.14, m.effectiveCvr * 0.02))
-        const ease = nx * nx * (3 - 2 * nx)
-        return startSpread + (endSpread - startSpread) * ease
-      }
-
-      // Draw laminar guide ribbons
-      for (let l = -3; l <= 3; l++) {
-        const normLane = l / 3
-        ctx.beginPath()
-        for (let step = 0; step <= 40; step++) {
-          const nx = step / 40
-          const x = w * 0.05 + nx * (w * 0.9)
-          const y = cy + normLane * spreadAt(nx)
-          if (step === 0) ctx.moveTo(x, y)
-          else ctx.lineTo(x, y)
-        }
-        ctx.strokeStyle = l === 0 ? accent : line
-        ctx.globalAlpha = l === 0 ? 0.35 : 0.45
-        ctx.lineWidth = l === 0 ? 1.4 : 1
-        ctx.stroke()
-      }
-      ctx.globalAlpha = 1
-
-      // Draw stage gates
-      ctx.font = '500 10px "Geist Mono Variable", monospace'
-      ctx.textAlign = 'center'
-      stages.forEach((sx, idx) => {
-        ctx.strokeStyle = line
-        ctx.setLineDash([3, 4])
-        ctx.beginPath()
-        ctx.moveTo(sx, 28)
-        ctx.lineTo(sx, h - 18)
-        ctx.stroke()
-        ctx.setLineDash([])
-        ctx.fillStyle = idx === 3 ? accent : inkMuted
-        ctx.fillText(stageLabels[idx], sx, 18)
+    const spawn = (_w: number, h: number) => {
+      const lane = Math.floor(Math.random() * 5)
+      const laneY = h * (0.2 + lane * 0.135)
+      const y = laneY + (Math.random() - 0.5) * 8
+      particles.push({
+        x: 16,
+        y,
+        px: 16,
+        py: y,
+        vx: 2.3 + Math.random() * 1.4,
+        vy: 0,
+        lane,
+        kind: 'traffic',
+        alpha: 0.55 + Math.random() * 0.4,
       })
+    }
 
-      // Update & draw flowing particles
-      const flowSpeed = viralSpike ? 1.55 : 1.0
-      for (const p of particles) {
-        if (p.dropped) {
-          p.vy += 220 * dt
-          p.dropY += p.vy * dt
-          p.dropX += 28 * dt
-          if (p.dropY > h + 12) {
-            p.dropped = false
-            p.t = 0
-          } else {
-            ctx.fillStyle = '#e5534b'
-            ctx.globalAlpha = Math.max(0, 1 - (p.dropY - cy) / (h * 0.48))
-            ctx.beginPath()
-            ctx.arc(p.dropX, p.dropY, 2.2, 0, Math.PI * 2)
-            ctx.fill()
-            ctx.globalAlpha = 1
+    const draw = (now: number) => {
+      if (simRef.current.visible) {
+        const rect = canvas.getBoundingClientRect()
+        const dpr = Math.min(window.devicePixelRatio || 1, 2)
+        const w = Math.max(300, rect.width)
+        const h = Math.max(220, rect.height)
+        if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+          canvas.width = Math.floor(w * dpr)
+          canvas.height = Math.floor(h * dpr)
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+        ctx.clearRect(0, 0, w, h)
+
+        const { finish: fin, metrics: m, viralSpike: spike } = simRef.current
+        const isLight = fin === 'titanium'
+        const accent = fin === 'neon' ? '#c8ff2e' : fin === 'titanium' ? '#d94426' : '#e5c07b'
+        const inkDim = isLight ? 'rgba(18, 19, 22, 0.14)' : 'rgba(244, 242, 237, 0.11)'
+        const labelCol = isLight ? 'rgba(18, 19, 22, 0.52)' : 'rgba(244, 242, 237, 0.44)'
+        const badCol = isLight ? '#c81e1e' : '#ef5350'
+
+        // 3D Isometric Perspective Conduit Rings at 4 architectural gates
+        const gates = [
+          { x: w * 0.1, label: '01 · TRAFFIC INGRESS' },
+          { x: w * 0.37, label: '02 · EDGE & KAFKA' },
+          { x: w * 0.64, label: '03 · ML INTENT ROUTER' },
+          { x: w * 0.89, label: '04 · STRIPE CAPTURE' },
+        ]
+
+        // Laminar guide rails tapering into revenue focal gate
+        for (let i = 0; i < 5; i++) {
+          const y0 = h * (0.2 + i * 0.135)
+          const y1 = h * (0.31 + i * 0.08)
+          ctx.beginPath()
+          ctx.moveTo(20, y0)
+          ctx.bezierCurveTo(w * 0.42, y0, w * 0.62, y1, w - 24, y1)
+          ctx.strokeStyle = i === 2 ? accent : inkDim
+          ctx.globalAlpha = i === 2 ? 0.34 : 0.75
+          ctx.lineWidth = 1
+          ctx.stroke()
+          ctx.globalAlpha = 1
+        }
+
+        // Elliptical 3D architectural bulkhead rings at each gate
+        gates.forEach((g, idx) => {
+          const pulse = 1 + 0.03 * Math.sin(now * 0.003 + idx)
+          ctx.save()
+          ctx.beginPath()
+          ctx.ellipse(g.x, h * 0.47, 13 * pulse, h * 0.33, 0, 0, Math.PI * 2)
+          ctx.strokeStyle = idx === 3 ? accent : inkDim
+          ctx.globalAlpha = idx === 3 ? 0.5 : 0.9
+          ctx.lineWidth = idx === 3 ? 1.4 : 1
+          ctx.stroke()
+          ctx.restore()
+
+          ctx.font = '500 10px "Geist Mono Variable", monospace'
+          ctx.fillStyle = idx === 3 ? accent : labelCol
+          ctx.fillText(g.label, Math.max(12, Math.min(w - 135, g.x - 46)), 20)
+        })
+
+        // Competitor Leak Drain indicator at bottom center-right when leaks exist
+        const leakActive = m.dropRate > 0.02 || m.leakedMonthly > 80_000
+        if (leakActive) {
+          ctx.save()
+          ctx.font = '600 10px "Geist Mono Variable", monospace'
+          ctx.fillStyle = badCol
+          ctx.globalAlpha = 0.88
+          ctx.fillText(
+            `▼ LEAKED TO COMPETITORS & CHURN: -${fmtCompactMoney(m.leakedMonthly)}/mo`,
+            w * 0.34,
+            h - 10,
+          )
+          ctx.restore()
+        }
+
+        const spawnCount = reduced ? 0 : spike ? 4 : 2
+        for (let i = 0; i < spawnCount; i++) {
+          if (particles.length < 210 && Math.random() < (spike ? 0.94 : 0.62)) spawn(w, h)
+        }
+
+        const speedScale = m.p99 < 80 ? 1.3 : m.p99 < 220 ? 0.96 : 0.62
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i]
+          p.px = p.x
+          p.py = p.y
+          p.x += p.vx * speedScale
+          p.y += p.vy
+
+          if (p.kind === 'traffic' && Math.abs(p.x - w * 0.37) < 8) {
+            if (Math.random() < m.dropRate) {
+              p.kind = 'dropped'
+              p.vy = 1.4 + Math.random() * 1.6
+              p.vx *= 0.35
+            }
           }
-          continue
+
+          if (p.kind === 'traffic' && Math.abs(p.x - w * 0.64) < 8) {
+            const promoteProb = Math.min(0.84, (m.effectiveConv / 5.2) * 0.86)
+            if (Math.random() < promoteProb) {
+              p.kind = 'qualified'
+            }
+          }
+
+          if (p.kind !== 'dropped') {
+            const targetY = h * (0.31 + p.lane * 0.08)
+            p.y += (targetY - p.y) * 0.025
+          } else {
+            p.vy += 0.06 // gravity into competitor drain
+            p.alpha -= 0.015
+          }
+
+          if (p.x > w - 18 || p.y > h - 6 || p.alpha <= 0.03) {
+            particles.splice(i, 1)
+            continue
+          }
+
+          const col = p.kind === 'qualified' ? accent : p.kind === 'dropped' ? badCol : isLight ? '#2a2d35' : '#cfd5df'
+          // Velocity light streak
+          ctx.beginPath()
+          ctx.moveTo(p.px, p.py)
+          ctx.lineTo(p.x, p.y)
+          ctx.strokeStyle = col
+          ctx.globalAlpha = p.alpha * (p.kind === 'qualified' ? 0.85 : 0.45)
+          ctx.lineWidth = p.kind === 'qualified' ? 2.4 : 1.4
+          ctx.stroke()
+
+          ctx.beginPath()
+          ctx.arc(p.x, p.y, p.kind === 'qualified' ? 2.8 : p.kind === 'dropped' ? 2.3 : 1.7, 0, Math.PI * 2)
+          ctx.fillStyle = col
+          ctx.globalAlpha = p.kind === 'qualified' ? 0.98 : p.alpha * 0.72
+          ctx.fill()
         }
-
-        const prevT = p.t
-        p.t += p.speed * flowSpeed * dt
-        // Check overload drop at stage 2 (Edge & Stream)
-        if (prevT < 0.36 && p.t >= 0.36 && Math.random() < m.dropRate) {
-          p.dropped = true
-          p.dropX = w * 0.05 + p.t * (w * 0.9)
-          p.dropY = cy + p.lane * 2 * spreadAt(p.t)
-          p.vy = 20 + Math.random() * 40
-          continue
-        }
-
-        if (p.t >= 1) p.t -= 1
-
-        const x = w * 0.05 + p.t * (w * 0.9)
-        const y = cy + p.lane * 2 * spreadAt(p.t)
-        const isRevenue = p.t > 0.66
-
-        ctx.fillStyle = isRevenue ? accent : ink
-        ctx.globalAlpha = isRevenue ? 0.95 : 0.48
-        ctx.beginPath()
-        ctx.arc(x, y, isRevenue ? 2.8 : 1.9, 0, Math.PI * 2)
-        ctx.fill()
+        ctx.globalAlpha = 1
       }
-      ctx.globalAlpha = 1
-      ctx.restore()
+      raf = requestAnimationFrame(draw)
     }
 
-    raf = requestAnimationFrame(loop)
-    return () => {
-      cancelAnimationFrame(raf)
-      ro.disconnect()
-      io.disconnect()
-    }
-  }, [finish, viralSpike])
+    raf = requestAnimationFrame(draw)
+    return () => cancelAnimationFrame(raf)
+  }, [])
 
-  const toggleArch = (setter: (fn: (v: boolean) => boolean) => void) => {
-    setter((v) => !v)
+  const toggle = (setter: (fn: (v: boolean) => boolean) => void, label: string) => {
+    setter((v) => {
+      const next = !v
+      sayWhisper('TWIN ENGINE', `${label}: ${next ? 'ENGAGED' : 'BYPASSED'} — watch p99 latency and monthly ARR react immediately.`)
+      return next
+    })
     acoustic.tap(1.06)
     recordInteraction()
   }
@@ -254,49 +335,77 @@ export function TwinSimulator() {
       <div className="container">
         <div className="section-header reveal">
           <div>
-            <p className="eyebrow">01 · The Twin Engine</p>
+            <p className="eyebrow">01 · The Revenue × Architecture Twin Engine</p>
             <h2 className="section-title">
-              Where architecture meets <em>unit economics.</em>
+              Every 100ms of lag is a <em>silent tax on Stripe.</em>
             </h2>
           </div>
           <p className="section-aside">
-            Slow infrastructure bleeds paid traffic; weak positioning starves great engineering. Pull both sets of levers — or
-            trigger a 6× viral launch — to see how unified systems engineering compounds revenue.
+            Great funnels die on slow backends; great backends starve behind weak positioning. Load a preset or pull
+            your own numbers below to watch infrastructure and unit economics compound together.
           </p>
         </div>
 
-        <div className="twin-card reveal">
-          <div className="twin-card__top">
-            <div className="twin-switches">
+        <SalesPin sectionKey="simulator" />
+
+        <div ref={stageRef} className="twin-card reveal">
+          <div className="twin-presets">
+            <span className="twin-presets__label">SCENARIOS:</span>
+            <div className="seg-pill seg-pill--wrap" role="group" aria-label="Simulation scenario presets">
+              {(
+                [
+                  ['saas', 'Series-A SaaS'],
+                  ['viral', '6× HackerNews Surge'],
+                  ['legacy', 'Un-tuned Agency Stack'],
+                  ['enterprise', 'High-Ticket B2B ($4.8k LTV)'],
+                ] as const
+              ).map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  id={`preset-${id}`}
+                  className={preset === id ? 'is-active' : ''}
+                  onClick={() => applyPreset(id)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="twin-toolbar">
+            <div className="twin-switches" role="group" aria-label="Architectural safeguards">
               <button
                 type="button"
                 id="toggle-edge-cache"
                 className={`switch-chip ${edgeCache ? 'is-on' : ''}`}
-                onClick={() => toggleArch(setEdgeCache)}
+                onClick={() => toggle(setEdgeCache, 'Edge Cache & Sub-40ms UI')}
                 aria-pressed={edgeCache}
               >
                 <span className="switch-chip__dot" />
                 Edge Cache &amp; Sub-40ms UI
               </button>
+
               <button
                 type="button"
-                id="toggle-stream-queue"
-                className={`switch-chip ${streamQueue ? 'is-on' : ''}`}
-                onClick={() => toggleArch(setStreamQueue)}
-                aria-pressed={streamQueue}
+                id="toggle-backpressure"
+                className={`switch-chip ${streamBackpressure ? 'is-on' : ''}`}
+                onClick={() => toggle(setStreamBackpressure, 'Kafka Stream Backpressure')}
+                aria-pressed={streamBackpressure}
               >
                 <span className="switch-chip__dot" />
                 Kafka Stream Backpressure
               </button>
+
               <button
                 type="button"
                 id="toggle-intent-routing"
                 className={`switch-chip ${intentRouting ? 'is-on' : ''}`}
-                onClick={() => toggleArch(setIntentRouting)}
+                onClick={() => toggle(setIntentRouting, 'ML Behavioral Lead Routing')}
                 aria-pressed={intentRouting}
               >
                 <span className="switch-chip__dot" />
-                Behavioral Lead Routing
+                ML Behavioral Lead Routing
               </button>
             </div>
 
@@ -304,37 +413,35 @@ export function TwinSimulator() {
               type="button"
               id="toggle-viral-spike"
               className={`spike-btn ${viralSpike ? 'is-active' : ''}`}
-              onClick={() => {
-                setViralSpike((v) => !v)
-                acoustic.tap(viralSpike ? 0.92 : 1.25)
-                recordInteraction()
-              }}
+              onClick={() => toggle(setViralSpike, '6× Viral Launch Surge')}
               aria-pressed={viralSpike}
             >
-              <span>{viralSpike ? '6× Launch Spike Active' : 'Simulate 6× Viral Launch'}</span>
+              <span>{viralSpike ? '⚡ 6× Launch Spike Active' : 'Simulate 6× Viral Launch'}</span>
             </button>
           </div>
 
           <div className="twin-canvas-wrap">
-            <canvas
-              ref={cvRef}
-              className="twin-canvas"
-              aria-label="Live laminar stream visualizing visitor flow through architecture and conversion stages into revenue"
-            />
+            <canvas ref={canvasRef} className="twin-canvas" aria-label="Live laminar revenue and traffic flow simulation" />
+          </div>
+
+          {/* Witty Live Architect Diagnosis */}
+          <div className={`twin-roast ${metrics.dropRate > 0.05 ? 'is-warning' : ''}`}>
+            <span className="twin-roast__tag">{metrics.dropRate > 0.05 ? '⚠ ARCHITECT DIAGNOSIS' : '✦ SYSTEM VERDICT'}</span>
+            <p>{metrics.roast}</p>
           </div>
 
           <div className="twin-controls">
-            <label className="slider-control" htmlFor="sim-visitors">
-              <div className="slider-control__head">
+            <label className="slider-field" htmlFor="slider-visitors">
+              <span className="slider-field__head">
                 <span>Monthly Traffic</span>
-                <strong>{Math.round(model.effectiveVisitors).toLocaleString('en-US')} visits</strong>
-              </div>
+                <strong>{metrics.effectiveTraffic.toLocaleString('en-US')} visits</strong>
+              </span>
               <input
-                id="sim-visitors"
+                id="slider-visitors"
                 type="range"
-                min={25000}
-                max={500000}
-                step={25000}
+                min={10_000}
+                max={500_000}
+                step={10_000}
                 value={visitors}
                 onChange={(e) => {
                   setVisitors(Number(e.target.value))
@@ -343,39 +450,41 @@ export function TwinSimulator() {
               />
             </label>
 
-            <label className="slider-control" htmlFor="sim-cvr">
-              <div className="slider-control__head">
-                <span>Base Funnel Conversion</span>
-                <strong>{baseCvr.toFixed(1)}% → {model.effectiveCvr.toFixed(2)}%</strong>
-              </div>
+            <label className="slider-field" htmlFor="slider-conv">
+              <span className="slider-field__head">
+                <span>Funnel Conversion (Base → Tuned)</span>
+                <strong>
+                  {baseConv.toFixed(1)}% → {metrics.effectiveConv.toFixed(2)}%
+                </strong>
+              </span>
               <input
-                id="sim-cvr"
+                id="slider-conv"
                 type="range"
-                min={1.0}
-                max={5.5}
-                step={0.2}
-                value={baseCvr}
+                min={0.6}
+                max={6.0}
+                step={0.1}
+                value={baseConv}
                 onChange={(e) => {
-                  setBaseCvr(Number(e.target.value))
+                  setBaseConv(Number(e.target.value))
                   recordInteraction()
                 }}
               />
             </label>
 
-            <label className="slider-control" htmlFor="sim-ltv">
-              <div className="slider-control__head">
-                <span>Contract / LTV Value</span>
-                <strong>${dealValue.toLocaleString('en-US')}</strong>
-              </div>
+            <label className="slider-field" htmlFor="slider-ltv">
+              <span className="slider-field__head">
+                <span>Customer Contract / LTV</span>
+                <strong>${ltv.toLocaleString('en-US')}</strong>
+              </span>
               <input
-                id="sim-ltv"
+                id="slider-ltv"
                 type="range"
-                min={250}
-                max={5000}
-                step={250}
-                value={dealValue}
+                min={200}
+                max={8_000}
+                step={100}
+                value={ltv}
                 onChange={(e) => {
-                  setDealValue(Number(e.target.value))
+                  setLtv(Number(e.target.value))
                   recordInteraction()
                 }}
               />
@@ -385,27 +494,43 @@ export function TwinSimulator() {
           <div className="twin-ledger">
             <div className="ledger-cell">
               <span className="ledger-cell__label">Captured Monthly Revenue</span>
-              <strong className="ledger-cell__value is-accent">{fmtMoney(model.monthlyRev)}</strong>
-              <span className="ledger-cell__sub">{Math.round(model.deals).toLocaleString('en-US')} closed customers / mo</span>
+              <strong className="ledger-cell__value is-accent">{fmtCompactMoney(metrics.monthlyRev)}</strong>
+              <span className="ledger-cell__note">{metrics.customers.toLocaleString('en-US')} closed customers / mo</span>
             </div>
+
             <div className="ledger-cell">
-              <span className="ledger-cell__label">Engineering Lift &amp; Saved Revenue</span>
-              <strong className="ledger-cell__value is-good">+{fmtMoney(model.protectedDelta)}/mo</strong>
-              <span className="ledger-cell__sub">vs un-tuned stack under identical traffic</span>
-            </div>
-            <div className="ledger-cell">
-              <span className="ledger-cell__label">Tail Response (p99)</span>
-              <strong className={`ledger-cell__value ${model.p99 <= 80 ? 'is-good' : model.p99 <= 400 ? '' : 'is-bad'}`}>
-                {model.p99} ms
-              </strong>
-              <span className="ledger-cell__sub">
-                {model.dropRate > 0 ? `${Math.round(model.dropRate * 100)}% requests dropped` : 'Zero dropped checkouts'}
+              <span className="ledger-cell__label">Engineering Lift vs. Naive Stack</span>
+              <strong className="ledger-cell__value is-positive">+{fmtCompactMoney(metrics.lift)}/mo</strong>
+              <span className="ledger-cell__note">
+                {metrics.leakedMonthly > 1000
+                  ? `${fmtCompactMoney(metrics.leakedMonthly)}/mo still recoverable`
+                  : 'Maximum theoretical capture'}
               </span>
             </div>
+
+            <div className="ledger-cell">
+              <span className="ledger-cell__label">Tail Response (p99)</span>
+              <strong className={`ledger-cell__value ${metrics.p99 > 240 ? 'is-danger' : ''}`}>{metrics.p99} ms</strong>
+              <span className="ledger-cell__note">
+                {metrics.dropRate > 0.01 ? `${Math.round(metrics.dropRate * 100)}% requests dropped` : 'Zero dropped checkouts'}
+              </span>
+            </div>
+
             <div className="ledger-cell">
               <span className="ledger-cell__label">Annualized Run-Rate</span>
-              <strong className="ledger-cell__value">{fmtMoney(model.monthlyRev * 12)}</strong>
-              <span className="ledger-cell__sub">compounded across 12 months</span>
+              <strong className="ledger-cell__value">{fmtCompactMoney(metrics.annualArr)}</strong>
+              <span className="ledger-cell__note">
+                <button
+                  type="button"
+                  className="inline-jump-btn"
+                  onClick={() => {
+                    acoustic.confirm()
+                    scrollToSection('commissions')
+                  }}
+                >
+                  Plug this leak for $490 →
+                </button>
+              </span>
             </div>
           </div>
         </div>

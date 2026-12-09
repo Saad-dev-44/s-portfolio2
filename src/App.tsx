@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { appStore, notify, setFinish } from './core/state'
+import { appStore, notify, sayWhisper, setFinish, toggleSalesXray } from './core/state'
 import { acoustic } from './core/sound'
 import { AtelierBar } from './components/AtelierBar'
 import { CommandPalette } from './components/CommandPalette'
@@ -14,7 +14,6 @@ import { ConciergeSection } from './sections/ConciergeSection'
 import { FooterSection } from './sections/FooterSection'
 
 export default function App() {
-  // Apply persisted hardware finish on mount
   useEffect(() => {
     document.documentElement.setAttribute('data-finish', appStore.get().finish)
   }, [])
@@ -42,35 +41,35 @@ export default function App() {
     }
   }, [])
 
-  // Active section tracking for floating navigation dock
+  // Active section tracking + contextual Sentient Whisper commentary on first scroll arrival
   useEffect(() => {
+    const visited = new Set<string>(['hero'])
+    const sectionQuips: Record<string, [string, string]> = {
+      simulator: ['TWIN ENGINE', 'Drag your traffic & LTV sliders — or load "Un-tuned Agency Stack" to see what lag actually costs.'],
+      suites: ['LIVE PROOF', 'Zero Figma mockups here. Assassinate an API node, crash a Kafka worker, or bend the neural net.'],
+      architecture: ['3D CUTAWAY', 'Move your cursor across the 3D isometric stack — click any slab to read its ADR & failure shield.'],
+      commissions: ['ZERO FLUFF', 'Skipped to the numbers? Hit the Objection Guillotine first — let’s kill the agency comparison.'],
+      concierge: ['DEAL ROOM', '3 clicks generates a complete Week-1 engineering prescription. Direct reply from Saad < 24h.'],
+    }
     const io = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting) {
             const id = (entry.target as HTMLElement).dataset.section
-            if (id) appStore.set({ activeSection: id })
+            if (id) {
+              appStore.set({ activeSection: id })
+              if (!visited.has(id) && sectionQuips[id]) {
+                visited.add(id)
+                sayWhisper(sectionQuips[id][0], sectionQuips[id][1])
+              }
+            }
           }
         }
       },
-      { rootMargin: '-40% 0px -50% 0px' },
+      { rootMargin: '-38% 0px -50% 0px' },
     )
     document.querySelectorAll('[data-section]').forEach((el) => io.observe(el))
     return () => io.disconnect()
-  }, [])
-
-  // Cursor-tracked radial specular sheen on cards
-  useEffect(() => {
-    if (window.matchMedia('(hover: none), (pointer: coarse)').matches) return
-    const onMove = (e: PointerEvent) => {
-      const card = (e.target as Element)?.closest?.('.pillar-card, .commission-card, .cadence-card') as HTMLElement | null
-      if (!card) return
-      const r = card.getBoundingClientRect()
-      card.style.setProperty('--mx', `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`)
-      card.style.setProperty('--my', `${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`)
-    }
-    document.addEventListener('pointermove', onMove, { passive: true })
-    return () => document.removeEventListener('pointermove', onMove)
   }, [])
 
   // Privacy-first local session telemetry timer & scroll depth
@@ -96,7 +95,7 @@ export default function App() {
     }
   }, [])
 
-  // Global keyboard shortcuts (⌘K, /, I, 1-3 finish switcher)
+  // Global keyboard shortcuts (⌘K, /, S for Sales X-Ray, I for Calipers, 1-3 finishes)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null
@@ -120,6 +119,9 @@ export default function App() {
       if (e.key === '/') {
         e.preventDefault()
         appStore.set({ paletteOpen: true })
+      } else if (e.key === 's' || e.key === 'S') {
+        acoustic.confirm()
+        toggleSalesXray()
       } else if (e.key === 'i' || e.key === 'I') {
         const next = !appStore.get().inspector
         appStore.set({ inspector: next })

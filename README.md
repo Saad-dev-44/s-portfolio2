@@ -1,47 +1,35 @@
-# Saad Bhalil — Carbon Atelier
+# Saad Bhalil — Carbon Atelier MK.V
 
-> Engineering depth. Commercial gravity.
+> Systems built to survive. Interfaces built to close.
 
-A bespoke, zero-template portfolio engineered from first principles for **Saad Bhalil** (*Systems Architect & Growth Engineer*). Built around an editorial luxury hardware aesthetic with three live material finishes, a raw WebGL2 studio-lit 3D kinetic sculpture, and interactive proof suites that execute real distributed systems, neural networks, and unit-economics models directly in the browser.
+A bespoke, zero-template spatial 3D & conversion-engineered portfolio built from first principles for **Saad Bhalil** (*Principal Systems Architect & Revenue Engineer*). Combines Swiss-horological WebGL2 3D hardware aesthetics, an interactive CSS-3D Isometric Exploded Stack, a self-aware **Sales Psychology X-Ray**, a witty **Sentient Atelier Narrator**, and four real-time distributed/ML proof engines.
 
-**Stack:** Vite 8 · React 19 · TypeScript (strict) · Vanilla CSS · Raw WebGL2 GLSL ES 3.00 · Hand-written Canvas2D · Web Audio API  
-**Backend:** None — 100% static client bundle, deploys instantly to Vercel or any edge CDN.
+**Stack:** Vite 8 · React 19 · TypeScript (strict) · Vanilla CSS (3D Perspective + Tokens) · Raw WebGL2 GLSL ES 3.00 · Canvas2D · Web Audio API  
+**Backend:** None — 100% static client bundle (~100 KB gzipped), deploys instantaneously to Vercel.
 
 ---
 
-## Signature Architecture & Interactive Experiences
+## What Makes This Portfolio Different
 
-### 1. Three Material Finishes (`AtelierBar`)
-Switch the entire material palette, specular rim lighting, and 3D shader environment live in the top bar (or via `⌘K`):
-- **Obsidian Gold** — Deep brushed carbon (`#09090B`) with warm 18k champagne gold (`#D9B372`) specular accents.
-- **Neon Carbon** — Forged carbon (`#07080A`) with kinetic acid-volt (`#C9FF3B`) & electric cyan (`#38BDF8`) telemetry.
-- **Titanium Day** — Warm architectural alabaster (`#F4F3EF`) with machined graphite ink and bronze detailing.
+### 1. Precision 3D Horological Core & Spatial Telemetry (`src/webgl/LiquidMonolith.tsx`)
+- Multi-material **WebGL2 GLSL ES 3.00 SDF Raymarcher** rendering a 36-tooth fluted titanium-carbon bezel, a counter-rotating 18k gold / acid-volt / Swiss vermilion tourbillon ring, orbiting satellites, and a faceted crystalline prism core.
+- **Synchronized 3D-Projected SVG Callout Pins** tracking rotating 3D coordinates at 60fps.
+- Interactive **`Explode 3D`** assembly disassembly, **`Pulse ✦`** harmonic shockwave, 360° drag inertia, and **`“3 Freelancers & A Prayer”`** chaos-wobble reality switch right in the Hero.
 
-### 2. Studio-Lit 3D Kinetic Monolith (`src/webgl/LiquidMonolith.tsx`)
-- Raw **WebGL2 GLSL ES 3.00 Signed Distance Field (SDF)** raymarched sculpture with anisotropic metallic sheen, Fresnel rim lighting, soft studio AO, and 360° pointer drag inertia.
-- Smoothly morphs in real time between three geometric forms linked to Saad's core disciplines:
-  - `01 · Gyro Equilibrium` — Distributed Systems & Streaming Data
-  - `02 · Möbius Ribbon` — Applied ML & Decision Engines
-  - `03 · Parabolic Lens` — Conversion & Revenue Architecture
-- Includes an automatic high-DPI Canvas2D fallback when WebGL2 is unavailable.
+### 2. Self-Aware Sales Mastery (`Sales X-Ray` + `Sentient Narrator` + `Objection Guillotine`)
+- **Sales Psychology X-Ray (`S` key or header toggle)** — Reveals numbered blueprint callouts across every section dissecting *how* the page itself frames enemies, anchors pricing, triggers loss aversion, and converts founders.
+- **Sentient Atelier Ribbon** — Live non-intrusive sub-header narrator reacting with dry, high-status humor to your exact clicks, chaos experiments, currency switches, and scroll behavior — paired with a real-time **Unoptimized Funnel Leak** counter and **On-Device Buyer Persona Classifier**.
+- **The Unspoken Objection Guillotine** — Kills the 4 doubts every smart founder secretly has (*vs. 12-person agency*, *one brain across stack*, *messy legacy rescue*, *ROI payback speed*) plus a side-by-side comparison matrix.
 
-### 3. The Revenue × Architecture Twin Engine (`#twin`)
-An interactive laminar-flow simulation and executive calculator demonstrating how technical latency, stream backpressure, and ML intent routing compound directly into monthly ARR:
-- Tune **Monthly Traffic**, **Base Conversion Rate**, and **Customer LTV**.
-- Toggle **Edge Cache & Sub-40ms UI**, **Kafka Stream Backpressure**, and **Behavioral Lead Routing**, or trigger a **6× Viral Launch** stress test to watch p99 latency and revenue lift respond live.
+### 3. Interactive 3D Isometric Exploded Stack (`#architecture`)
+- True CSS-3D `preserve-3d` 4-slab hardware tower (`Demand → Interface & GPU → Distributed Services → Streaming Data & ML`) with pointer-reactive 3D camera parallax, extruded bevel edges, vertical laser telemetry buses, `Explode 3D View` toggle, and live Architecture Decision Records (ADRs).
 
-### 4. Four Live Proof Suites (`#labs`)
-Self-contained engineering sandboxes running real algorithms at 60fps:
-1. **01 · Stream & Sketch Engine** — 6-partition Kafka event pipeline comparing a 1 KB **HyperLogLog** probabilistic sketch against an exact `Set` counter in real time, with worker crash & lag recovery simulation.
-2. **02 · Self-Healing Mesh** — Interactive distributed topology (`Edge Anycast → API Nodes → Redis / Primary DB`). Click any API node to sever or heal it while inspecting live circuit-breaker rerouting and p99 latency.
-3. **03 · Neural Intent Plane** — Pure-TypeScript 2-hidden-layer MLP trained live in the browser via analytical backpropagation and the **Adam** optimizer. Click anywhere on the decision plane to drop new Buyer or Churn training points and watch the boundary adapt.
-4. **04 · Bayesian & Copy Studio** — Exact Beta-Binomial posterior density curves with Monte Carlo `P(B > A)` superiority sampling alongside a live **Headline Signal Analyzer**.
-
-### 5. Full-Stack Slice, Multi-Currency Commissions & Concierge (`#stack`, `#commissions`, `#concierge`)
-- **Vertical Stack Architecture** — Interactive 4-layer inspection (`Demand → Interface → Services → Streaming Data & ML`) paired with a 4-phase delivery cadence.
-- **Transparent Commissions** — Fixed-scope engagements switchable live across **USD (`$`)**, **EUR (`€`)**, and **MAD (`DH`)** with built-in risk reversal.
-- **30-Second Commission Concierge** — Interactive scope configurator generating a formatted executive dossier (`COMMISSION MEMO // SB-2026-XXXX`) with an auto-prescribed Week-1 sprint plan, 1-click clipboard copy, and direct email dispatch.
-- **Spotlight Command Palette (`⌘K` / `Ctrl+K`) & Typography Calipers (`I`)** — Instant keyboard navigation across suites, finishes, currency modes, and live DOM bounding-box inspection.
+### 4. Executable Engineering & Persuasion Engines (`#simulator`, `#suites`)
+- **Revenue × Architecture Twin Engine** — 3D-perspective laminar flow simulator with 4 scenario presets and a live **Competitor Leak Drain** (`-$XXXk/mo`).
+- **01 · Kafka & 1KB HyperLogLog Matrix** — 6 partitions + live 64-bucket HyperLogLog register heatmap + worker assassination in `Exactly-Once` vs `At-Least-Once`.
+- **02 · Friday-5PM Chaos Mesh** — Curved fiber-optic routing + live **p99 Oscilloscope** + click-to-kill pods + `Friday 16:59 Deploy` stress button.
+- **03 · Live Adam Synapse & Buyer Intent Net** — Pure-TS `[2 → 7 → 7 → 1]` neural net showing **both** real-time re-weighting synapses and a clickable 2D probability heatmap.
+- **04 · Before/After Copy Surgery & Bayesian CRO** — Side-by-side SaaS brochure fluff vs. high-status revenue rewrites + live Headline Scalpel + exact Beta-Binomial posterior curves.
 
 ---
 
@@ -61,8 +49,4 @@ npm run build
 npm run preview
 ```
 
----
-
-## Customization
-
-All profile details, discipline metrics, stack layers, currencies, and commission tiers live in [`src/data/portfolio.ts`](src/data/portfolio.ts).
+All personal info, copy teardowns, ADRs, objections, currencies (`USD` / `EUR` / `MAD`), and commission tiers live in [`src/data/portfolio.ts`](src/data/portfolio.ts).

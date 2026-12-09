@@ -1,12 +1,23 @@
 import { useEffect, useState } from 'react'
 import { SAAD } from '../data/portfolio'
-import { appStore, notify, scrollToSection, setFinish, useStore, type FinishId } from '../core/state'
+import {
+  appStore,
+  classifyVisitorPersona,
+  computeIntentScore,
+  notify,
+  sayWhisper,
+  scrollToSection,
+  setFinish,
+  toggleSalesXray,
+  useStore,
+  type FinishId,
+} from '../core/state'
 import { acoustic, toggleSound } from '../core/sound'
 
 const NAV_ITEMS = [
   { id: 'simulator', label: 'Twin Engine' },
   { id: 'suites', label: 'Live Suites' },
-  { id: 'architecture', label: 'Stack' },
+  { id: 'architecture', label: '3D Stack' },
   { id: 'commissions', label: 'Commissions' },
   { id: 'concierge', label: 'Concierge' },
 ] as const
@@ -35,10 +46,33 @@ function useCasablancaClock() {
 export function AtelierBar() {
   const finish = useStore(appStore, (s) => s.finish)
   const sound = useStore(appStore, (s) => s.sound)
+  const salesXray = useStore(appStore, (s) => s.salesXray)
   const active = useStore(appStore, (s) => s.activeSection)
+  const whisper = useStore(appStore, (s) => s.whisper)
+  const elapsedSec = useStore(appStore, (s) => s.elapsedSec)
+  const maxScrollPct = useStore(appStore, (s) => s.maxScrollPct)
+  const interactions = useStore(appStore, (s) => s.interactions)
+  const labsExplored = useStore(appStore, (s) => s.labsExplored)
+  const commissionsChecked = useStore(appStore, (s) => s.commissionsChecked)
+  const chaosTriggered = useStore(appStore, (s) => s.chaosTriggered)
+  const selectedCommission = useStore(appStore, (s) => s.selectedCommission)
+
   const time = useCasablancaClock()
   const [scrolled, setScrolled] = useState(false)
   const [progress, setProgress] = useState(0)
+
+  const snapshot = appStore.get()
+  // Ensure reactive subscription via destructured values above
+  void maxScrollPct
+  void interactions
+  void labsExplored
+  void commissionsChecked
+  void chaosTriggered
+  void selectedCommission
+  const intentScore = computeIntentScore(snapshot)
+  const persona = classifyVisitorPersona(snapshot)
+  // Typical $150k/mo SaaS losing ~24% potential revenue ($36k/mo = ~$0.83/sec) to sluggish p99 & weak framing
+  const leakedDollars = (Math.max(1, elapsedSec) * 0.84).toFixed(2)
 
   useEffect(() => {
     let raf = 0
@@ -47,7 +81,7 @@ export function AtelierBar() {
       raf = requestAnimationFrame(() => {
         const max = document.documentElement.scrollHeight - window.innerHeight
         setProgress(max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0)
-        setScrolled(window.scrollY > 24)
+        setScrolled(window.scrollY > 18)
       })
     }
     onScroll()
@@ -69,11 +103,13 @@ export function AtelierBar() {
   const handleSound = () => {
     const on = toggleSound()
     notify(on ? 'Acoustic micro-feedback enabled' : 'Acoustic feedback muted')
+    if (on) {
+      sayWhisper('ACOUSTICS', 'Synthesized Web Audio watch-crown detents armed. Zero MP3 bloat.')
+    }
   }
 
   return (
     <header className={`atelier-bar ${scrolled ? 'is-scrolled' : ''}`} id="atelier-header">
-      <div className="atelier-bar__progress" style={{ transform: `scaleX(${progress})` }} aria-hidden="true" />
       <div className="container atelier-bar__inner">
         <a
           href="#hero"
@@ -116,6 +152,21 @@ export function AtelierBar() {
         </nav>
 
         <div className="atelier-bar__actions">
+          <button
+            type="button"
+            id="toggle-sales-xray-btn"
+            className={`xray-trigger ${salesXray ? 'is-active' : ''}`}
+            onClick={() => {
+              acoustic.confirm()
+              toggleSalesXray()
+            }}
+            aria-pressed={salesXray}
+            title="Reveal the sales psychology engineered into this portfolio (Shortcut: S)"
+          >
+            <i className="xray-trigger__dot" aria-hidden="true" />
+            <span>Sales X-Ray</span>
+          </button>
+
           <div className="finish-picker" role="group" aria-label="Material finish">
             {FINISHES.map((f) => (
               <button
@@ -191,6 +242,39 @@ export function AtelierBar() {
           </a>
         </div>
       </div>
+
+      {/* Sentient Atelier Narrator & Live Opportunity-Cost Ribbon */}
+      <div className="sentient-ribbon" role="status" aria-live="polite">
+        <div className="container sentient-ribbon__inner">
+          <div className="sentient-ribbon__persona">
+            <span className="sentient-ribbon__pulse" aria-hidden="true" />
+            <span>
+              INTENT <strong>{intentScore}/100</strong> · {persona.title}
+            </span>
+          </div>
+
+          <p key={whisper.id} className="sentient-ribbon__whisper">
+            <span className="sentient-ribbon__tag">{whisper.tag}</span>
+            <span>{whisper.text}</span>
+          </p>
+
+          <button
+            type="button"
+            className="sentient-ribbon__leak"
+            onClick={() => {
+              acoustic.tap(1.06)
+              sayWhisper('LEAK MATH', 'A $150k/mo SaaS with 380ms p99 & brochure copy leaks ~$0.84 every second. Plug your own numbers below.')
+              scrollToSection('simulator')
+            }}
+            title="Estimated revenue leaked on an unoptimized $150k/mo funnel during your session — click to model yours"
+          >
+            <span>Unoptimized stack leak while you read:</span>
+            <strong>-${leakedDollars}</strong>
+          </button>
+        </div>
+      </div>
+
+      <div className="atelier-bar__progress" style={{ transform: `scaleX(${progress})` }} aria-hidden="true" />
     </header>
   )
 }

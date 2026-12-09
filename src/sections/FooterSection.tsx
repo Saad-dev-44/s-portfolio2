@@ -1,5 +1,14 @@
 import { SAAD } from '../data/portfolio'
-import { appStore, resetTelemetry, scrollToSection, setFinish, useStore } from '../core/state'
+import {
+  appStore,
+  classifyVisitorPersona,
+  computeIntentScore,
+  resetTelemetry,
+  scrollToSection,
+  setFinish,
+  toggleSalesXray,
+  useStore,
+} from '../core/state'
 import { acoustic } from '../core/sound'
 
 interface BuildStats {
@@ -33,49 +42,54 @@ export function FooterSection() {
   const maxScroll = useStore(appStore, (s) => s.maxScrollPct)
   const interactions = useStore(appStore, (s) => s.interactions)
   const labs = useStore(appStore, (s) => s.labsExplored.length)
+  const salesXray = useStore(appStore, (s) => s.salesXray)
   const finish = useStore(appStore, (s) => s.finish)
 
-  const intentScore = Math.min(100, Math.round(Math.min(30, elapsed * 0.5) + maxScroll * 0.3 + interactions * 4 + labs * 8))
+  const snap = appStore.get()
+  const intentScore = computeIntentScore(snap)
+  const persona = classifyVisitorPersona(snap)
 
   return (
     <footer className="footer-section">
       <div className="container">
-        {/* Transparent On-Device Telemetry Mirror — clean, non-floating, zero tracking */}
+        {/* Transparent On-Device Telemetry Mirror — proves behavioral lead scoring without creepy pixels */}
         <div className="telemetry-mirror">
           <div className="telemetry-mirror__head">
             <div>
-              <span className="telemetry-mirror__kicker">ON-DEVICE SESSION MIRROR · ZERO NETWORK TRACKERS</span>
+              <span className="telemetry-mirror__kicker">ON-DEVICE BUYER TELEMETRY MIRROR · 0 COOKIES · 0 NETWORK CALLS</span>
               <p>
-                Real-time behavioral scoring computed 100% locally in your browser — the exact privacy-first telemetry architecture
-                I build for client funnels.
+                Look at how accurately this page profiled your buying intent purely from local interaction physics — the
+                exact first-party attribution architecture I wire into client products.
               </p>
             </div>
             <button type="button" id="reset-telemetry-btn" className="btn-luxe btn-luxe--ghost btn-luxe--sm" onClick={resetTelemetry}>
-              Reset Local State
+              Wipe Local State
             </button>
           </div>
 
           <div className="telemetry-mirror__grid">
             <div>
-              <span>Session Intent Score</span>
-              <strong className="is-accent">{intentScore} / 100</strong>
+              <span>Inferred Buyer Persona</span>
+              <strong className="is-accent">{persona.title}</strong>
             </div>
             <div>
-              <span>Active Dwell Time</span>
-              <strong>{fmtDuration(elapsed)}</strong>
+              <span>Live Intent Score</span>
+              <strong>
+                {intentScore} / 100 · {fmtDuration(elapsed)}
+              </strong>
             </div>
             <div>
-              <span>Suites Explored</span>
-              <strong>{labs} / 4 live instruments</strong>
+              <span>Engines Stress-Tested</span>
+              <strong>{labs} / 4 live suites</strong>
             </div>
             <div>
-              <span>Depth &amp; Signals</span>
+              <span>Scroll &amp; Telemetry Signals</span>
               <strong>
                 {maxScroll}% depth · {interactions} actions
               </strong>
             </div>
             <div>
-              <span>Verified Bundle Weight</span>
+              <span>Compiled Bundle Weight</span>
               <strong>{BUILD ? `${fmtKb(BUILD.jsGz)} JS · ${fmtKb(BUILD.cssGz)} CSS (gzip)` : `Commit ${__COMMIT__}`}</strong>
             </div>
           </div>
@@ -83,26 +97,26 @@ export function FooterSection() {
 
         <div className="footer-columns">
           <div className="footer-col">
-            <span className="footer-col__title">Index</span>
+            <span className="footer-col__title">Architecture Index</span>
             <a href="#simulator" onClick={(e) => (e.preventDefault(), scrollToSection('simulator'))}>
-              01 · Twin Engine
+              01 · Revenue × Infra Twin
             </a>
             <a href="#suites" onClick={(e) => (e.preventDefault(), scrollToSection('suites'))}>
-              02 · Live Proof Suites
+              02 · 4 Live Proof Engines
             </a>
             <a href="#architecture" onClick={(e) => (e.preventDefault(), scrollToSection('architecture'))}>
-              03 · Vertical Stack
+              03 · 3D Isometric Stack
             </a>
             <a href="#commissions" onClick={(e) => (e.preventDefault(), scrollToSection('commissions'))}>
-              04 · Commissions
+              04 · Objections &amp; Commissions
             </a>
             <a href="#concierge" onClick={(e) => (e.preventDefault(), scrollToSection('concierge'))}>
-              05 · Concierge
+              05 · 30s Deal Room
             </a>
           </div>
 
           <div className="footer-col">
-            <span className="footer-col__title">Material Finishes</span>
+            <span className="footer-col__title">Hardware Finishes</span>
             <button type="button" className={finish === 'obsidian' ? 'is-active' : ''} onClick={() => setFinish('obsidian')}>
               Obsidian Gold {finish === 'obsidian' ? '· Active' : ''}
             </button>
@@ -115,9 +129,12 @@ export function FooterSection() {
           </div>
 
           <div className="footer-col">
-            <span className="footer-col__title">Shortcuts</span>
+            <span className="footer-col__title">Power Shortcuts</span>
             <button type="button" onClick={() => appStore.set({ paletteOpen: true })}>
               <kbd>⌘K</kbd> Command Palette
+            </button>
+            <button type="button" className={salesXray ? 'is-active' : ''} onClick={() => toggleSalesXray()}>
+              <kbd>S</kbd> Sales Psychology X-Ray
             </button>
             <button type="button" onClick={() => appStore.set((s) => ({ inspector: !s.inspector }))}>
               <kbd>I</kbd> Architectural Caliper
@@ -128,7 +145,7 @@ export function FooterSection() {
           </div>
 
           <div className="footer-col">
-            <span className="footer-col__title">Direct</span>
+            <span className="footer-col__title">Direct Principal Line</span>
             <a href={`mailto:${SAAD.email}`}>{SAAD.email}</a>
             {SAAD.socials
               .filter((s) => s.href)
@@ -137,7 +154,7 @@ export function FooterSection() {
                   {s.label} ↗
                 </a>
               ))}
-            <span className="footer-col__avail">{SAAD.availability}</span>
+            <span className="footer-col__avail">● {SAAD.availability}</span>
           </div>
         </div>
 
@@ -147,7 +164,7 @@ export function FooterSection() {
 
         <div className="footer-base">
           <span>
-            © {new Date().getFullYear()} {SAAD.name}. Crafted from first principles — zero templates, zero UI kits.
+            © {new Date().getFullYear()} {SAAD.name}. Engineered from first principles — zero templates, zero UI kits, zero bloat.
           </span>
           <span>
             Build {__COMMIT__} · {SAAD.location}

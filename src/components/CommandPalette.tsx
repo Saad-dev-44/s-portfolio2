@@ -1,6 +1,15 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { SAAD } from '../data/portfolio'
-import { appStore, notify, recordLab, scrollToSection, setFinish, useStore } from '../core/state'
+import {
+  appStore,
+  notify,
+  recordLab,
+  scrollToSection,
+  setFinish,
+  setHeroChaos,
+  toggleSalesXray,
+  useStore,
+} from '../core/state'
 import { acoustic, toggleSound } from '../core/sound'
 
 interface CmdItem {
@@ -16,6 +25,8 @@ export function CommandPalette() {
   const finish = useStore(appStore, (s) => s.finish)
   const sound = useStore(appStore, (s) => s.sound)
   const inspector = useStore(appStore, (s) => s.inspector)
+  const salesXray = useStore(appStore, (s) => s.salesXray)
+  const heroChaos = useStore(appStore, (s) => s.heroChaos)
 
   const [query, setQuery] = useState('')
   const [idx, setIdx] = useState(0)
@@ -29,16 +40,35 @@ export function CommandPalette() {
   const items: CmdItem[] = useMemo(
     () => [
       {
+        id: 'toggle-sales-xray',
+        group: 'Persuasion',
+        label: `${salesXray ? 'Hide' : 'Reveal'} Sales Psychology X-Ray (Why This Page Converts)`,
+        hint: 'Key: S',
+        action: () => toggleSalesXray(),
+      },
+      {
+        id: 'toggle-hero-chaos',
+        group: 'Reality Check',
+        label: heroChaos
+          ? 'Restore Saad’s Unified Principal Equilibrium'
+          : 'Simulate “3 Freelancers & A Prayer” Chaos Mode',
+        hint: '3D Hero',
+        action: () => {
+          setHeroChaos(!heroChaos)
+          scrollToSection('hero')
+        },
+      },
+      {
         id: 'go-sim',
         group: 'Navigate',
-        label: 'Open Revenue × Architecture Twin Engine',
+        label: 'Quantify Funnel Leak in Revenue × Architecture Twin Engine',
         hint: '§01',
         action: () => scrollToSection('simulator'),
       },
       {
         id: 'lab-stream',
         group: 'Live Suites',
-        label: 'Suite 01 · Real-Time Stream & HyperLogLog Engine',
+        label: 'Suite 01 · Kafka Stream & 1KB HyperLogLog Matrix',
         hint: 'Kafka · HLL',
         action: () => {
           recordLab('stream')
@@ -48,7 +78,7 @@ export function CommandPalette() {
       {
         id: 'lab-cluster',
         group: 'Live Suites',
-        label: 'Suite 02 · Distributed Self-Healing Cluster',
+        label: 'Suite 02 · Friday-5PM Chaos Mesh & p99 Oscilloscope',
         hint: 'Chaos · p99',
         action: () => {
           recordLab('cluster')
@@ -58,7 +88,7 @@ export function CommandPalette() {
       {
         id: 'lab-neural',
         group: 'Live Suites',
-        label: 'Suite 03 · Live Neural Buyer Intent Plane',
+        label: 'Suite 03 · Live Adam Synapse Graph & Buyer Intent Net',
         hint: 'MLP · Adam',
         action: () => {
           recordLab('neural')
@@ -68,8 +98,8 @@ export function CommandPalette() {
       {
         id: 'lab-bayesian',
         group: 'Live Suites',
-        label: 'Suite 04 · Bayesian Experimentation & Copy Studio',
-        hint: 'CRO · NLP',
+        label: 'Suite 04 · Before/After Copy Surgery & Bayesian CRO',
+        hint: 'Copy · Math',
         action: () => {
           recordLab('bayesian')
           scrollToSection('suites')
@@ -77,29 +107,32 @@ export function CommandPalette() {
       },
       {
         id: 'go-arch',
-        group: 'Navigate',
-        label: 'Inspect Full-Stack Vertical Architecture & Cadence',
+        group: '3D Stack',
+        label: 'Inspect Interactive 3D Isometric Exploded Architecture',
         hint: '§03',
-        action: () => scrollToSection('architecture'),
+        action: () => {
+          appStore.set({ stackExploded: true })
+          scrollToSection('architecture')
+        },
       },
       {
         id: 'go-commissions',
-        group: 'Navigate',
-        label: 'View Commissions & Currency Pricing (USD · EUR · MAD)',
+        group: 'Sales & ROI',
+        label: 'Open Objection Guillotine & Multi-Currency Commissions (USD · EUR · MAD)',
         hint: '§04',
         action: () => scrollToSection('commissions'),
       },
       {
         id: 'go-concierge',
         group: 'Action',
-        label: 'Compose a Project Memo in the Commission Concierge',
+        label: 'Author 30-Second Brief in the Executive Deal Room',
         hint: 'Hire',
         action: () => scrollToSection('concierge'),
       },
       {
         id: 'copy-email',
         group: 'Action',
-        label: `Copy Direct Email (${SAAD.email})`,
+        label: `Copy Direct Principal Email (${SAAD.email})`,
         hint: 'Clipboard',
         action: async () => {
           try {
@@ -112,23 +145,23 @@ export function CommandPalette() {
       },
       {
         id: 'fin-obsidian',
-        group: 'Material Finish',
-        label: 'Switch Finish → Obsidian Gold (Champagne Titanium)',
-        hint: finish === 'obsidian' ? 'Active' : 'Dark',
+        group: 'Finish',
+        label: 'Switch Finish → Obsidian Gold (18k Champagne & Carbon)',
+        hint: finish === 'obsidian' ? 'Active' : 'Key: 1',
         action: () => setFinish('obsidian'),
       },
       {
         id: 'fin-neon',
-        group: 'Material Finish',
-        label: 'Switch Finish → Neon Carbon (Electric Volt)',
-        hint: finish === 'neon' ? 'Active' : 'Volt',
+        group: 'Finish',
+        label: 'Switch Finish → Neon Carbon (Acid Volt Telemetry)',
+        hint: finish === 'neon' ? 'Active' : 'Key: 2',
         action: () => setFinish('neon'),
       },
       {
         id: 'fin-titanium',
-        group: 'Material Finish',
-        label: 'Switch Finish → Titanium Day (Architectural Stone)',
-        hint: finish === 'titanium' ? 'Active' : 'Light',
+        group: 'Finish',
+        label: 'Switch Finish → Titanium Day (Swiss Daylight Stone)',
+        hint: finish === 'titanium' ? 'Active' : 'Key: 3',
         action: () => setFinish('titanium'),
       },
       {
@@ -145,7 +178,7 @@ export function CommandPalette() {
       {
         id: 'toggle-audio',
         group: 'Tools',
-        label: `${sound ? 'Mute' : 'Enable'} Acoustic Micro-Feedback`,
+        label: `${sound ? 'Mute' : 'Enable'} Synthesized Watch-Crown Acoustics`,
         hint: 'Web Audio',
         action: () => {
           const on = toggleSound()
@@ -153,13 +186,18 @@ export function CommandPalette() {
         },
       },
     ],
-    [finish, sound, inspector],
+    [finish, sound, inspector, salesXray, heroChaos],
   )
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
     if (!q) return items
-    return items.filter((it) => it.label.toLowerCase().includes(q) || it.group.toLowerCase().includes(q) || it.hint.toLowerCase().includes(q))
+    return items.filter(
+      (it) =>
+        it.label.toLowerCase().includes(q) ||
+        it.group.toLowerCase().includes(q) ||
+        it.hint.toLowerCase().includes(q),
+    )
   }, [items, query])
 
   useEffect(() => {
@@ -210,7 +248,7 @@ export function CommandPalette() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={onKeyDown}
-            placeholder="Jump to a live suite, switch finish, or compose a brief…"
+            placeholder="Reveal Sales X-Ray, break an engine, switch finish, or author brief…"
             autoComplete="off"
             spellCheck={false}
           />
@@ -221,7 +259,7 @@ export function CommandPalette() {
 
         <div className="palette__list" role="listbox">
           {filtered.length === 0 ? (
-            <div className="palette__empty">No matching actions for “{query}”.</div>
+            <div className="palette__empty">No matching commands for “{query}”.</div>
           ) : (
             filtered.map((item, i) => (
               <button

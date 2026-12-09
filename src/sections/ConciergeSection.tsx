@@ -1,14 +1,16 @@
 import { useMemo, useState } from 'react'
 import { CONCIERGE_OPTIONS, SAAD } from '../data/portfolio'
-import { appStore, notify, recordInteraction, useStore } from '../core/state'
+import { appStore, notify, recordInteraction, sayWhisper, useStore } from '../core/state'
 import { acoustic } from '../core/sound'
+import { SalesPin } from '../components/SalesPin'
 
 export function ConciergeSection() {
   const selectedCommission = useStore(appStore, (s) => s.selectedCommission)
 
   const [objectiveId, setObjectiveId] = useState<string>(CONCIERGE_OPTIONS.objectives[0].id)
-  const [budget, setBudget] = useState<string>(CONCIERGE_OPTIONS.budgets[2])
+  const [budget, setBudget] = useState<string>(CONCIERGE_OPTIONS.budgets[1])
   const [timeline, setTimeline] = useState<string>(CONCIERGE_OPTIONS.timelines[1])
+  const [selectedChips, setSelectedChips] = useState<string[]>([])
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [notes, setNotes] = useState('')
@@ -18,25 +20,34 @@ export function ConciergeSection() {
   const activeObj = CONCIERGE_OPTIONS.objectives.find((o) => o.id === objectiveId) ?? CONCIERGE_OPTIONS.objectives[0]
   const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
 
+  const toggleChip = (chip: string) => {
+    acoustic.tap(1.05)
+    recordInteraction()
+    setSelectedChips((prev) => (prev.includes(chip) ? prev.filter((c) => c !== chip) : [...prev, chip]))
+  }
+
   const memoText = useMemo(() => {
+    const contextParts = [...selectedChips, notes.trim()].filter(Boolean)
     const lines = [
-      `COMMISSION MEMO // ${refCode}`,
+      `COMMISSION DOSSIER // ${refCode}`,
       `────────────────────────────────────────────`,
-      `Client:     ${name.trim() || 'Pending'} <${email.trim() || 'pending@domain.com'}>`,
+      `Client:     ${name.trim() || 'Pending'} <${email.trim() || 'pending@company.com'}>`,
       `Objective:  ${activeObj.label}`,
-      selectedCommission ? `Tier:       ${selectedCommission}` : null,
+      `Tier Fit:   ${selectedCommission || activeObj.recommendedTier}`,
       `Allocation: ${budget}`,
-      `Timeline:   ${timeline}`,
-      notes.trim() ? `\nContext:\n${notes.trim()}` : null,
-      `\nProposed Initial Sprint:`,
+      `Horizon:    ${timeline}`,
+      `Est. ROI:   ${activeObj.payback}`,
+      contextParts.length ? `\nBottlenecks / Context:\n• ${contextParts.join('\n• ')}` : null,
+      `\nPrescribed Week-1 Execution:`,
       `${activeObj.plan}`,
     ]
     return lines.filter(Boolean).join('\n')
-  }, [refCode, name, email, activeObj, selectedCommission, budget, timeline, notes])
+  }, [refCode, name, email, activeObj, selectedCommission, budget, timeline, selectedChips, notes])
 
   const sendViaEmail = () => {
     acoustic.confirm()
     recordInteraction()
+    sayWhisper('DISPATCHING', 'Opening your mail client with the structured engineering brief pre-loaded. Expect a direct reply < 24h.')
     const subject = `${refCode} · ${activeObj.label}${name.trim() ? ` — ${name.trim()}` : ''}`
     window.location.href = `mailto:${SAAD.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(memoText)}`
   }
@@ -46,9 +57,10 @@ export function ConciergeSection() {
     recordInteraction()
     try {
       await navigator.clipboard.writeText(memoText)
-      notify('Executive memo copied to clipboard')
+      notify('Executive dossier copied to clipboard')
+      sayWhisper('COPIED', 'Dossier in clipboard — paste it into Slack, email, or your co-founder’s DMs.')
     } catch {
-      notify('Select the memo text on the right to copy')
+      notify('Select the dossier text on the right to copy')
     }
   }
 
@@ -57,6 +69,7 @@ export function ConciergeSection() {
     try {
       await navigator.clipboard.writeText(SAAD.email)
       notify(`Copied ${SAAD.email}`)
+      sayWhisper('DIRECT LINE', `Copied ${SAAD.email} — zero gatekeepers, goes straight to Saad’s phone.`)
     } catch {
       notify(SAAD.email)
     }
@@ -67,16 +80,18 @@ export function ConciergeSection() {
       <div className="container">
         <div className="section-header reveal">
           <div>
-            <p className="eyebrow">05 · Commission Concierge</p>
+            <p className="eyebrow">05 · Executive Deal Room</p>
             <h2 className="section-title">
-              Configure your brief <em>in thirty seconds.</em>
+              Skip the 4-call sales funnel. <em>Author your brief in 30s.</em>
             </h2>
           </div>
           <p className="section-aside">
-            Select your parameters below to generate a structured engineering memo. I review every brief personally and reply with
-            a concrete architectural and commercial plan within 24 hours.
+            Configure your objective below to auto-generate a Week-1 engineering prescription. I read every dossier
+            personally and reply with concrete architecture notes within 24 hours.
           </p>
         </div>
+
+        <SalesPin sectionKey="concierge" />
 
         <div className="concierge-grid reveal">
           <div className="concierge-form">
@@ -93,6 +108,7 @@ export function ConciergeSection() {
                       setObjectiveId(obj.id)
                       acoustic.tap()
                       recordInteraction()
+                      sayWhisper('PRESCRIPTION', `Recommended: ${obj.recommendedTier} · Payback horizon: ${obj.payback}.`)
                     }}
                   >
                     {obj.label}
@@ -112,6 +128,7 @@ export function ConciergeSection() {
                     onClick={() => {
                       setBudget(b)
                       acoustic.tap()
+                      recordInteraction()
                     }}
                   >
                     {b}
@@ -131,6 +148,7 @@ export function ConciergeSection() {
                     onClick={() => {
                       setTimeline(t)
                       acoustic.tap()
+                      recordInteraction()
                     }}
                   >
                     {t}
@@ -139,9 +157,26 @@ export function ConciergeSection() {
               </div>
             </div>
 
+            <div className="form-group">
+              <span className="form-label">04 · Quick Symptom Tags (Optional)</span>
+              <div className="choice-row">
+                {CONCIERGE_OPTIONS.quickChips.map((chip) => (
+                  <button
+                    key={chip}
+                    type="button"
+                    className={`choice-pill choice-pill--tag ${selectedChips.includes(chip) ? 'is-active' : ''}`}
+                    onClick={() => toggleChip(chip)}
+                  >
+                    {selectedChips.includes(chip) ? '✓ ' : '+ '}
+                    {chip}
+                  </button>
+                ))}
+              </div>
+            </div>
+
             <div className="form-row-2">
               <label className="input-field" htmlFor="client-name">
-                <span>Your Name</span>
+                <span>Your Name &amp; Company</span>
                 <input
                   id="client-name"
                   value={name}
@@ -165,40 +200,53 @@ export function ConciergeSection() {
             </div>
 
             <label className="input-field" htmlFor="client-notes">
-              <span>Context, URL, or Bottleneck (Optional)</span>
+              <span>URL, Repo, or Specific Bottleneck (Optional)</span>
               <textarea
                 id="client-notes"
                 rows={3}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                placeholder="Current stack, revenue goal, or what needs to ship first…"
+                placeholder="Link to current site, MRR target, or what’s keeping you up at night…"
               />
             </label>
           </div>
 
-          <aside className="memo-card" aria-label="Live executive commission memo">
+          <aside className="memo-card" aria-label="Live executive commission dossier">
             <div className="memo-card__header">
               <div>
                 <span className="memo-card__kicker">LIVE ARCHITECTURE DOSSIER</span>
                 <strong className="memo-card__ref">{refCode}</strong>
               </div>
-              <span className="memo-card__status">{emailValid ? 'Ready to Dispatch' : 'Drafting'}</span>
+              <span className={`memo-card__status ${emailValid ? 'is-ready' : ''}`}>
+                {emailValid ? '● Ready to Dispatch' : 'Configuring'}
+              </span>
+            </div>
+
+            <div className="memo-card__prescription">
+              <div>
+                <span>Recommended Entry</span>
+                <strong>{selectedCommission || activeObj.recommendedTier}</strong>
+              </div>
+              <div>
+                <span>Payback Window</span>
+                <strong>{activeObj.payback}</strong>
+              </div>
             </div>
 
             <pre className="memo-card__pre">{memoText}</pre>
 
             <div className="memo-card__actions">
               <button type="button" id="dispatch-memo-btn" className="btn-luxe btn-luxe--primary" onClick={sendViaEmail}>
-                <span>Dispatch via Email</span>
+                <span>Dispatch Dossier</span>
                 <span aria-hidden="true">→</span>
               </button>
               <button type="button" id="copy-memo-btn" className="btn-luxe btn-luxe--ghost" onClick={copyMemo}>
-                Copy Memo
+                Copy Text
               </button>
             </div>
 
             <div className="memo-card__direct">
-              <span>Prefer direct inbox?</span>
+              <span>Hate forms? Direct inbox:</span>
               <button type="button" id="copy-direct-email-btn" onClick={copyDirectEmail}>
                 {SAAD.email} ⧉
               </button>
