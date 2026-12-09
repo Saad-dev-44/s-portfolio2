@@ -56,5 +56,6 @@ export default defineConfig({
     target: 'es2022',
     cssMinify: true,
     reportCompressedSize: true,
+    chunkSizeWarningLimit: 650,
   },
 })

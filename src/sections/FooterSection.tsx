@@ -6,6 +6,8 @@ import {
   resetTelemetry,
   scrollToSection,
   setFinish,
+  toggleOrbitMode,
+  toggleOverdrive,
   toggleSalesXray,
   useStore,
 } from '../core/state'
@@ -130,6 +132,12 @@ export function FooterSection() {
 
           <div className="footer-col">
             <span className="footer-col__title">Power Shortcuts</span>
+            <button type="button" onClick={() => toggleOrbitMode()}>
+              <kbd>O</kbd> 3D Island Free-Orbit
+            </button>
+            <button type="button" onClick={() => toggleOverdrive()}>
+              <kbd>X</kbd> ⚡ Sakuga Overdrive
+            </button>
             <button type="button" onClick={() => appStore.set({ paletteOpen: true })}>
               <kbd>⌘K</kbd> Command Palette
             </button>

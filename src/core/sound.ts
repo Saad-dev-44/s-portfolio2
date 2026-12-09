@@ -88,4 +88,42 @@ export const acoustic = {
     osc.start(now)
     osc.stop(now + 0.19)
   },
+
+  /** Anime Sakuga climax impact: sub-bass drop + sharp metallic harmonic */
+  impact() {
+    const c = getCtx()
+    if (!c) return
+    const now = c.currentTime
+    const sub = c.createOscillator()
+    const subG = c.createGain()
+    sub.type = 'sawtooth'
+    sub.frequency.setValueAtTime(190, now)
+    sub.frequency.exponentialRampToValueAtTime(36, now + 0.24)
+    subG.gain.setValueAtTime(0.065, now)
+    subG.gain.exponentialRampToValueAtTime(0.0001, now + 0.26)
+    sub.connect(subG).connect(c.destination)
+    sub.start(now)
+    sub.stop(now + 0.27)
+
+    playChime(c, [880, 1318.5], 0.024)
+  },
+
+  /** Fast camera-flight harmonic sweep */
+  whoosh() {
+    const c = getCtx()
+    if (!c) return
+    const now = c.currentTime
+    const osc = c.createOscillator()
+    const gain = c.createGain()
+    osc.type = 'sine'
+    osc.frequency.setValueAtTime(220, now)
+    osc.frequency.exponentialRampToValueAtTime(740, now + 0.11)
+    osc.frequency.exponentialRampToValueAtTime(310, now + 0.22)
+    gain.gain.setValueAtTime(0.0001, now)
+    gain.gain.exponentialRampToValueAtTime(0.025, now + 0.05)
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.23)
+    osc.connect(gain).connect(c.destination)
+    osc.start(now)
+    osc.stop(now + 0.24)
+  },
 }

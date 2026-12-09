@@ -107,12 +107,12 @@ interface Station {
 /** Episode camera stations, in scroll order. */
 const STATIONS: Station[] = [
   { pos: new THREE.Vector3(27, 11.2, 33.5), look: new THREE.Vector3(-0.6, 2.5, -0.6), shift: 0.22 }, // hero — full floating island + minaret + sun
-  { pos: new THREE.Vector3(6, 3.4, 21), look: new THREE.Vector3(1.4, -3.5, 7), shift: 0.22 }, // simulator — waterfalls
-  { pos: new THREE.Vector3(-15, 8.5, 11), look: new THREE.Vector3(-5, 2.4, 1), shift: -0.18 }, // suites — server district
-  { pos: new THREE.Vector3(15.5, 7.8, 11), look: new THREE.Vector3(5, 4.6, 2), shift: 0.2 }, // architecture — floating stack
-  { pos: new THREE.Vector3(-9, 5.8, 16), look: new THREE.Vector3(-4.2, 2.6, 5.6), shift: -0.18 }, // commissions — vault
-  { pos: new THREE.Vector3(18.5, 6.8, -12.5), look: new THREE.Vector3(7.2, 4.2, -4.8), shift: 0.2 }, // concierge — lighthouse
-  { pos: new THREE.Vector3(2, 32, 36), look: new THREE.Vector3(0, -1, 0), shift: 0 }, // footer — god view
+  { pos: new THREE.Vector3(8, 5.2, 22), look: new THREE.Vector3(1.4, -3.2, 6), shift: 0.18 }, // simulator — waterfalls & plaza in upper window
+  { pos: new THREE.Vector3(-16, 7.2, 13), look: new THREE.Vector3(-4.5, -0.8, 1), shift: -0.16 }, // suites — glowing server skyline in upper window
+  { pos: new THREE.Vector3(16.5, 6.8, 12.5), look: new THREE.Vector3(4.5, 0.8, 1.5), shift: 0.18 }, // architecture — floating 4-slab stack + minaret
+  { pos: new THREE.Vector3(-11, 5.6, 17.5), look: new THREE.Vector3(-3.8, -0.6, 4.8), shift: -0.16 }, // commissions — vault & spinning coin in upper window
+  { pos: new THREE.Vector3(19, 6.2, -13.5), look: new THREE.Vector3(6.6, 0.6, -4.4), shift: 0.18 }, // concierge — lighthouse & sweeping beam in upper window
+  { pos: new THREE.Vector3(3, 27, 34), look: new THREE.Vector3(0, -2.5, 0), shift: 0 }, // footer — full island god view
 ]
 
 // ─── deterministic noise for geometry ────────────────────────────────────────
@@ -150,7 +150,7 @@ void main() {
 const SKY_FRAG = /* glsl */ `
 uniform vec3 uTop, uMid, uHor, uSun, uCloud, uCloudHi, uCloudLo;
 uniform vec3 uSunDir;
-uniform float uTime, uChaos;
+uniform float uTime, uChaos, uOverdrive;
 varying vec3 vDir;
 
 float h21(vec2 p){ p = fract(p*vec2(123.34, 456.21)); p += dot(p, p+45.32); return fract(p.x*p.y); }
@@ -181,11 +181,32 @@ void main() {
   float sdot = dot(d, sd);
   float halo = pow(max(sdot, 0.0), 22.0);
   halo = floor(halo * 5.0) / 5.0;
-  col = mix(col, uSun, halo * 0.5);
+  col = mix(col, uSun, halo * (0.5 + uOverdrive * 0.22));
   float disc = smoothstep(0.9955, 0.9962, sdot);
   // horizontal cut lines across the lower sun (key-visual detail)
   float cut = step(0.5, fract((d.y - sd.y) * 260.0)) * step(d.y, sd.y - 0.012);
   col = mix(col, uSun, disc * (1.0 - cut * 0.85));
+
+  // anime cel shooting stars / data comets in upper sky dome
+  if (h > 0.03) {
+    vec2 sp = vec2(atan(d.z, d.x), h * 2.1);
+    mat2 rot = mat2(0.866, -0.5, 0.5, 0.866);
+    vec2 rp = rot * sp * vec2(3.6, 9.0);
+    float lane = floor(rp.y);
+    float seed = h21(vec2(lane, 9.7));
+    float activeChance = mix(0.28, 0.92, uOverdrive);
+    if (seed < activeChance) {
+      float spd = (1.35 + seed * 1.9) * (1.0 + uOverdrive * 1.15);
+      float cyc = fract(uTime * 0.22 * spd + seed * 13.7);
+      float headX = mix(-5.0, 7.0, cyc);
+      float dx = headX - rp.x;
+      float dy = abs(fract(rp.y) - 0.5);
+      float tail = smoothstep(2.4, 0.0, dx) * step(0.0, dx) * smoothstep(0.09, 0.015, dy);
+      float head = smoothstep(0.14, 0.0, length(vec2(dx * 0.65, dy)));
+      vec3 cCol = mix(vec3(1.0, 0.96, 0.78), vec3(0.28, 0.98, 1.0), step(0.45, fract(seed * 7.3)));
+      col += cCol * (tail * 0.85 + head * 1.5) * smoothstep(0.03, 0.16, h);
+    }
+  }
 
   // cel clouds projected on a dome
   if (h > -0.02) {
@@ -217,7 +238,7 @@ const POST_FRAG = /* glsl */ `
 uniform sampler2D tColor;
 uniform sampler2D tDepth;
 uniform vec2 uRes;
-uniform float uNear, uFar, uInk, uTime, uChaos, uDot, uKick;
+uniform float uNear, uFar, uInk, uTime, uChaos, uDot, uKick, uImpact, uOverdrive;
 uniform vec3 uInkCol;
 varying vec2 vUv;
 
@@ -243,7 +264,7 @@ void main(){
   float edge = smoothstep(0.035, 0.07, grad);
   edge = max(edge, smoothstep(0.014, 0.03, lap) * (1.0 - sky));
 
-  float split = (0.0025 + uKick * 0.006) * (uChaos + uKick);
+  float split = (0.0025 + uKick * 0.006 + uOverdrive * 0.0014) * (uChaos + uKick + uOverdrive * 0.65);
   vec3 col;
   col.r = texture2D(tColor, uv + vec2(split, 0.0)).r;
   col.g = texture2D(tColor, uv).g;
@@ -258,7 +279,19 @@ void main(){
   float tone = 1.0 - smoothstep(rad - 0.08, rad, r);
   col = mix(col, col * 0.32, tone * (1.0 - sky) * 0.75);
 
-  col = mix(col, uInkCol, edge * (1.0 - sky * 0.0));
+  col = mix(col, uInkCol, edge);
+
+  // Studio Trigger Sakuga Impact Frame (monochrome radial speed-slash flash)
+  if (uImpact > 0.01) {
+    vec2 cq = vUv - vec2(0.54, 0.48);
+    cq.x *= uRes.x / max(1.0, uRes.y);
+    float ang = atan(cq.y, cq.x);
+    float ray = fract(sin(floor(ang * 26.0) * 73.1) * 4375.5);
+    float slash = step(0.56, ray) * smoothstep(0.14, 0.52, length(cq));
+    float bw = step(0.46, lum - edge * 0.75 + slash * 0.45);
+    vec3 impactCol = mix(vec3(0.05, 0.02, 0.03), vec3(1.0, 0.96, 0.72), bw);
+    col = mix(col, impactCol, clamp(uImpact * 0.92, 0.0, 0.92));
+  }
 
   // vignette
   vec2 q = vUv - 0.5;
@@ -300,9 +333,17 @@ export class World {
   private pointerS = new THREE.Vector2()
   private chaos = 0
   private chaosTarget = 0
+  private overdrive = 0
+  private overdriveTarget = 0
+  private impact = 0
   private kick = 0
   private exploded = 1
   private explodedTarget = 1
+  private orbitActive = false
+  private orbitTheta = 0.89
+  private orbitPhi = 0.36
+  private orbitRadius = 38
+  private orbitTarget = new THREE.Vector3(0, 2.2, 0)
   private time = 0
   private last = 0
   private raf = 0
@@ -321,6 +362,8 @@ export class World {
   private rail!: THREE.CatmullRomCurve3
   private trainCars: THREE.Object3D[] = []
   private trainT = 0
+  private airship = new THREE.Group()
+  private haloRings: THREE.Mesh[] = []
   private embers!: THREE.Points
   private emberMat!: THREE.ShaderMaterial
   private debris: { mesh: THREE.Mesh; r: number; a: number; y: number; s: number }[] = []
@@ -386,6 +429,8 @@ export class World {
         uTime: { value: 0 },
         uChaos: { value: 0 },
         uKick: { value: 0 },
+        uImpact: { value: 0 },
+        uOverdrive: { value: 0 },
         uInkCol: { value: this.pal.ink.clone() },
       },
       depthTest: false,
@@ -410,6 +455,7 @@ export class World {
         uSunDir: { value: new THREE.Vector3(-0.56, 0.04, -0.82).normalize() },
         uTime: { value: 0 },
         uChaos: { value: 0 },
+        uOverdrive: { value: 0 },
       },
     })
     this.sky = new THREE.Mesh(new THREE.SphereGeometry(500, 48, 24), this.skyMat)
@@ -439,13 +485,16 @@ export class World {
     this.scene.add(this.island)
     this.buildIsland()
     this.buildRiver()
+    this.buildBridges()
     this.buildLabs()
     this.buildMinaret()
+    this.buildHaloRings()
     this.buildStack()
     this.buildVault()
     this.buildLighthouse()
     this.buildHouses()
     this.buildRail()
+    this.buildAirship()
     this.buildDebris()
     this.buildEmbers()
     this.buildShock()
@@ -976,6 +1025,85 @@ export class World {
     this.scene.add(this.embers)
   }
 
+  private buildBridges() {
+    const red = this.toon('#e01a0e')
+    const dark = this.toon('#191b22')
+    const glow = new THREE.MeshBasicMaterial({ color: '#46f3ff' })
+    const spots: [number, number, number][] = [
+      [-1.4, -0.5, 0.7],
+      [1.1, 5.2, -0.2],
+    ]
+    for (const [x, z, ry] of spots) {
+      const bg = new THREE.Group()
+      bg.position.set(x, 0.05, z)
+      bg.rotation.y = ry
+      const deck = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.14, 0.72), dark)
+      deck.position.y = 0.34
+      bg.add(deck)
+      for (const s of [-0.31, 0.31]) {
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(1.92, 0.14, 0.06), red)
+        rail.position.set(0, 0.48, s)
+        bg.add(rail)
+        const strip = new THREE.Mesh(new THREE.BoxGeometry(1.88, 0.04, 0.07), glow)
+        strip.position.set(0, 0.56, s)
+        bg.add(strip)
+      }
+      for (const px of [-0.78, 0.78]) {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.78, 0.82), red)
+        post.position.set(px, 0.39, 0)
+        bg.add(post)
+      }
+      this.island.add(bg)
+    }
+  }
+
+  private buildHaloRings() {
+    const gold = new THREE.MeshBasicMaterial({ color: '#ffe14d' })
+    const cyan = new THREE.MeshBasicMaterial({ color: '#2de2e6' })
+    const r1 = new THREE.Mesh(new THREE.TorusGeometry(1.35, 0.035, 8, 48), gold)
+    r1.position.set(2, 10.6, -3)
+    r1.rotation.x = Math.PI / 2.3
+    const r2 = new THREE.Mesh(new THREE.TorusGeometry(1.75, 0.028, 8, 48), cyan)
+    r2.position.set(2, 10.6, -3)
+    r2.rotation.x = -Math.PI / 2.6
+    this.island.add(r1, r2)
+    this.haloRings.push(r1, r2)
+  }
+
+  private buildAirship() {
+    const hullMat = this.toon('#f4eee2')
+    const redMat = this.toon('#e01a0e')
+    const darkMat = this.toon('#181a22')
+    const cyanMat = new THREE.MeshBasicMaterial({ color: '#46f3ff' })
+
+    const hull = new THREE.Mesh(new THREE.SphereGeometry(0.72, 18, 12), hullMat)
+    hull.scale.set(2.35, 0.78, 0.78)
+    this.airship.add(hull)
+
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.57, 0.57, 0.55, 16), redMat)
+    band.rotation.z = Math.PI / 2
+    this.airship.add(band)
+
+    const gondola = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.28, 0.36), darkMat)
+    gondola.position.set(0, -0.62, 0)
+    this.airship.add(gondola)
+
+    const visor = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.1, 0.38), cyanMat)
+    visor.position.set(0.1, -0.6, 0)
+    this.airship.add(visor)
+
+    for (let i = 0; i < 4; i++) {
+      const fin = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.42, 0.05), redMat)
+      const a = (i * Math.PI) / 2
+      fin.position.set(-1.35, Math.sin(a) * 0.38, Math.cos(a) * 0.38)
+      fin.rotation.x = a
+      this.airship.add(fin)
+    }
+
+    this.airship.position.set(10, 12.2, 0)
+    this.island.add(this.airship)
+  }
+
   private buildShock() {
     this.shock = new THREE.Mesh(
       new THREE.RingGeometry(0.92, 1, 96),
@@ -994,7 +1122,47 @@ export class World {
     this.pointer.set(x, y)
   }
   setChaos(on: boolean) {
+    if (on && this.chaosTarget < 0.5) this.triggerImpact(0.85)
     this.chaosTarget = on ? 1 : 0
+  }
+  setOverdrive(on: boolean) {
+    if (on !== (this.overdriveTarget > 0.5)) this.triggerImpact(1.0)
+    this.overdriveTarget = on ? 1 : 0
+    if (on) this.pulse()
+  }
+  setOrbitMode(on: boolean) {
+    if (this.orbitActive === on) return
+    this.orbitActive = on
+    this.triggerImpact(0.75)
+    if (on) {
+      const dx = this.camPos.x, dz = this.camPos.z, dy = this.camPos.y - 2.2
+      this.orbitRadius = THREE.MathUtils.clamp(Math.hypot(dx, dy, dz), 16, 58)
+      this.orbitTheta = Math.atan2(dz, dx)
+      this.orbitPhi = THREE.MathUtils.clamp(Math.asin(dy / Math.max(1, this.orbitRadius)), 0.12, 1.15)
+      this.orbitTarget.set(0, 2.2, 0)
+    }
+  }
+  orbitDrag(dxPx: number, dyPx: number) {
+    if (!this.orbitActive) return
+    this.orbitTheta += dxPx * 0.0072
+    this.orbitPhi = THREE.MathUtils.clamp(this.orbitPhi + dyPx * 0.0055, 0.08, 1.24)
+  }
+  orbitZoom(delta: number) {
+    if (!this.orbitActive) return
+    this.orbitRadius = THREE.MathUtils.clamp(this.orbitRadius + delta * 0.025, 13, 62)
+  }
+  focusLandmark(id: LandmarkId) {
+    const p = this.landmarks[id]
+    this.orbitTarget.copy(p).multiplyScalar(0.65)
+    this.orbitTarget.y = Math.max(1.2, p.y * 0.5)
+    this.orbitTheta = Math.atan2(p.z || 1, p.x || 1) + 0.45
+    this.orbitPhi = id === 'minaret' ? 0.34 : id === 'river' ? 0.18 : 0.42
+    this.orbitRadius = id === 'minaret' ? 25 : 21
+    this.pulse()
+  }
+  triggerImpact(strength = 1) {
+    this.impact = Math.max(this.impact, strength)
+    this.kick = Math.max(this.kick, strength * 0.85)
   }
   setExploded(on: boolean) {
     this.explodedTarget = on ? 1 : 0
@@ -1026,13 +1194,17 @@ export class World {
     this.mobile = w < 760 || this.mobile
     this.dpr = Math.min(window.devicePixelRatio || 1, w < 760 ? 1.5 : 2)
     const ss = Math.min(2, Math.max(this.dpr, w < 760 ? 1.25 : 1.65))
+    const maxDim = Math.min(4096, this.renderer.capabilities.maxTextureSize || 4096)
+    const rw = Math.max(2, Math.min(maxDim, Math.floor(w * ss)))
+    const rh = Math.max(2, Math.min(maxDim, Math.floor(h * ss)))
+    const effScale = rw / Math.max(1, w)
     this.renderer.setPixelRatio(this.dpr)
     this.renderer.setSize(w, h, false)
-    this.rt.setSize(Math.floor(w * ss), Math.floor(h * ss))
-    ;(this.postMat.uniforms.uRes.value as THREE.Vector2).set(w * ss, h * ss)
-    this.postMat.uniforms.uInk.value = 1.05 * ss
+    this.rt.setSize(rw, rh)
+    ;(this.postMat.uniforms.uRes.value as THREE.Vector2).set(rw, rh)
+    this.postMat.uniforms.uInk.value = 1.05 * effScale
     this.postMat.uniforms.uDot.value = 4.6 * this.dpr
-    this.emberMat.uniforms.uPx.value = ss
+    this.emberMat.uniforms.uPx.value = effScale
     this.camera.aspect = w / h
     this.camera.fov = w < 760 ? 52 : 36
     this.camera.updateProjectionMatrix()
@@ -1073,35 +1245,54 @@ export class World {
   private tick(dt: number) {
     this.time += dt
     const t = this.time
-    const k = 1 - Math.exp(-dt * 3.2)
+    const k = 1 - Math.exp(-dt * 3.6)
 
-    // palette & chaos easing
+    // palette, overdrive, sakuga impact & chaos easing
     this.chaos += (this.chaosTarget - this.chaos) * (1 - Math.exp(-dt * 2.5))
+    this.overdrive += (this.overdriveTarget - this.overdrive) * (1 - Math.exp(-dt * 3.0))
+    this.impact *= Math.exp(-dt * 11.5)
+    if (this.impact < 0.005) this.impact = 0
     this.kick *= Math.exp(-dt * 4)
     this.exploded += (this.explodedTarget - this.exploded) * (1 - Math.exp(-dt * 3))
     const target = this.chaos > 0.02 ? lerpPalette(this.palTarget, PALETTES.blood, this.chaos) : this.palTarget
     stepPalette(this.pal, target, 1 - Math.exp(-dt * 2.2))
     this.applyPalette()
 
-    // camera: orbit-interpolate between stations
-    this.stationF += (this.stationTarget - this.stationF) * (1 - Math.exp(-dt * 2.6))
-    const i0 = Math.floor(this.stationF)
-    const i1 = Math.min(STATIONS.length - 1, i0 + 1)
-    const f = smooth(this.stationF - i0)
-    const A = STATIONS[i0], B = STATIONS[i1]
-    const pos = orbitLerp(A.pos, B.pos, f)
-    const look = A.look.clone().lerp(B.look, f)
-    const shift = A.shift + (B.shift - A.shift) * f
-
     this.pointerS.lerp(this.pointer, 1 - Math.exp(-dt * 4))
-    const th = Math.atan2(pos.z, pos.x) + this.pointerS.x * 0.06 + Math.sin(t * 0.13) * 0.025
-    const rr = Math.hypot(pos.x, pos.z)
-    pos.set(Math.cos(th) * rr, pos.y + this.pointerS.y * 0.8, Math.sin(th) * rr)
+
+    let pos: THREE.Vector3
+    let look: THREE.Vector3
+    let shift: number
+
+    if (this.orbitActive) {
+      const cosP = Math.cos(this.orbitPhi)
+      pos = new THREE.Vector3(
+        this.orbitTarget.x + Math.cos(this.orbitTheta) * cosP * this.orbitRadius,
+        this.orbitTarget.y + Math.sin(this.orbitPhi) * this.orbitRadius,
+        this.orbitTarget.z + Math.sin(this.orbitTheta) * cosP * this.orbitRadius,
+      )
+      look = this.orbitTarget.clone()
+      shift = 0
+    } else {
+      // camera: orbit-interpolate between episode stations
+      this.stationF += (this.stationTarget - this.stationF) * (1 - Math.exp(-dt * 2.6))
+      const i0 = Math.floor(this.stationF)
+      const i1 = Math.min(STATIONS.length - 1, i0 + 1)
+      const f = smooth(this.stationF - i0)
+      const A = STATIONS[i0], B = STATIONS[i1]
+      pos = orbitLerp(A.pos, B.pos, f)
+      look = A.look.clone().lerp(B.look, f)
+      shift = A.shift + (B.shift - A.shift) * f
+
+      const th = Math.atan2(pos.z, pos.x) + this.pointerS.x * 0.06 + Math.sin(t * 0.13) * 0.025
+      const rr = Math.hypot(pos.x, pos.z)
+      pos.set(Math.cos(th) * rr, pos.y + this.pointerS.y * 0.8, Math.sin(th) * rr)
+    }
 
     this.camPos.lerp(pos, k)
     this.camLook.lerp(look, k)
     this.camShift += (shift - this.camShift) * k
-    const shake = (this.chaos * 0.06 + this.kick * 0.25)
+    const shake = this.chaos * 0.06 + this.kick * 0.25 + this.impact * 0.18
     this.camera.position.copy(this.camPos)
     this.camera.position.x += (Math.random() - 0.5) * shake
     this.camera.position.y += (Math.random() - 0.5) * shake
@@ -1131,22 +1322,39 @@ export class World {
       m.rotation.z = c * Math.sin(t * 5 + i) * 0.08
     }
 
-    const gap = 0.5 + this.exploded * 0.55
+    const gap = 0.5 + this.exploded * 0.55 + this.overdrive * 0.22
     this.stackSlabs.forEach((m, i) => {
       m.position.y = i * gap + Math.sin(t * 1.4 + i * 0.9) * 0.05
-      m.rotation.y = t * (0.18 + i * 0.05) * (i % 2 ? -1 : 1) + this.chaos * Math.sin(t * 13 + i) * 0.3
+      m.rotation.y =
+        t * (0.18 + i * 0.05) * (1 + this.overdrive * 1.3) * (i % 2 ? -1 : 1) +
+        this.chaos * Math.sin(t * 13 + i) * 0.3
     })
     this.stackGroup.position.y = 2.6 + Math.sin(t * 0.9) * 0.15
 
-    this.coin.parent!.rotation.y = t * 1.3
+    this.haloRings.forEach((ring, i) => {
+      ring.rotation.z = t * (0.45 + this.overdrive * 1.4) * (i === 0 ? 1 : -1)
+      const sRing = 1 + this.overdrive * 0.28 + Math.sin(t * 2.4 + i) * 0.04
+      ring.scale.setScalar(sRing)
+    })
+
+    const shipAng = t * (0.14 + this.overdrive * 0.18)
+    const shipR = 9.4
+    this.airship.position.set(
+      2 + Math.cos(shipAng) * shipR,
+      11.4 + Math.sin(t * 1.2) * 0.35,
+      -3 + Math.sin(shipAng) * shipR,
+    )
+    this.airship.rotation.y = -shipAng - Math.PI / 2
+
+    this.coin.parent!.rotation.y = t * (1.3 + this.overdrive * 1.4)
     this.coin.parent!.position.y = 3.3 + Math.sin(t * 2) * 0.12
 
     const flicker = this.chaos > 0.3 ? (Math.random() > 0.15 ? 1 : 0.1) : 1
-    this.beamPivot.rotation.y = t * 0.55
-    this.beamMat.uniforms.uI.value = (this.mode === 'night' ? 0.55 : 0.3) * flicker
+    this.beamPivot.rotation.y = t * (0.55 + this.overdrive * 0.85)
+    this.beamMat.uniforms.uI.value = (this.mode === 'night' ? 0.55 : 0.3 + this.overdrive * 0.25) * flicker
     this.lampMat.color.setScalar(flicker > 0.5 ? 1 : 0.2)
 
-    this.trainT = (this.trainT + dt * (0.035 + this.chaos * 0.08)) % 1
+    this.trainT = (this.trainT + dt * (0.035 + this.chaos * 0.08 + this.overdrive * 0.065)) % 1
     this.trainCars.forEach((car, i) => {
       const u = (this.trainT - i * 0.016 + 1) % 1
       const p = this.rail.getPointAt(u)
@@ -1158,7 +1366,7 @@ export class World {
     })
 
     for (const d of this.debris) {
-      d.a += dt * d.s
+      d.a += dt * d.s * (1 + this.overdrive * 1.2)
       d.mesh.position.set(Math.cos(d.a) * d.r, d.y + Math.sin(t * 0.8 + d.r) * 0.4, Math.sin(d.a) * d.r)
       d.mesh.rotation.y += dt * 0.2
     }
@@ -1171,16 +1379,19 @@ export class World {
     }
 
     for (const m of this.riverMats) {
-      m.uniforms.uTime.value = t
+      m.uniforms.uTime.value = t * (1 + this.overdrive * 0.7)
       m.uniforms.uChaos.value = this.chaos
     }
-    this.emberMat.uniforms.uTime.value = t
-    this.emberMat.uniforms.uChaos.value = this.chaos
+    this.emberMat.uniforms.uTime.value = t * (1 + this.overdrive * 0.8)
+    this.emberMat.uniforms.uChaos.value = Math.max(this.chaos, this.overdrive * 0.65)
     this.skyMat.uniforms.uTime.value = t
     this.skyMat.uniforms.uChaos.value = this.chaos
+    this.skyMat.uniforms.uOverdrive.value = this.overdrive
     this.postMat.uniforms.uTime.value = t
     this.postMat.uniforms.uChaos.value = this.chaos
     this.postMat.uniforms.uKick.value = this.kick
+    this.postMat.uniforms.uImpact.value = this.impact
+    this.postMat.uniforms.uOverdrive.value = this.overdrive
 
     // render: scene → RT → ink/screentone composite
     this.renderer.setRenderTarget(this.rt)

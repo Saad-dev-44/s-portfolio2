@@ -7,6 +7,8 @@ import {
   scrollToSection,
   setFinish,
   setHeroChaos,
+  toggleOrbitMode,
+  toggleOverdrive,
   toggleSalesXray,
   useStore,
 } from '../core/state'
@@ -27,6 +29,8 @@ export function CommandPalette() {
   const inspector = useStore(appStore, (s) => s.inspector)
   const salesXray = useStore(appStore, (s) => s.salesXray)
   const heroChaos = useStore(appStore, (s) => s.heroChaos)
+  const orbitMode = useStore(appStore, (s) => s.orbitMode)
+  const overdrive = useStore(appStore, (s) => s.overdrive)
 
   const [query, setQuery] = useState('')
   const [idx, setIdx] = useState(0)
@@ -39,6 +43,26 @@ export function CommandPalette() {
 
   const items: CmdItem[] = useMemo(
     () => [
+      {
+        id: 'toggle-orbit',
+        group: '3D Island Director',
+        label: `${orbitMode ? 'Exit' : 'Enter'} 3D Island Free-Orbit & District Inspector (Spin 360°)`,
+        hint: 'Key: O',
+        action: () => {
+          acoustic.impact()
+          toggleOrbitMode()
+        },
+      },
+      {
+        id: 'toggle-overdrive',
+        group: '3D Island Director',
+        label: `${overdrive ? 'Disengage' : 'Unleash'} ⚡ Sakuga Overdrive (Sky Comets, 2× Rail & Climax Flash)`,
+        hint: 'Key: X',
+        action: () => {
+          acoustic.impact()
+          toggleOverdrive()
+        },
+      },
       {
         id: 'toggle-sales-xray',
         group: 'Persuasion',
@@ -186,7 +210,7 @@ export function CommandPalette() {
         },
       },
     ],
-    [finish, sound, inspector, salesXray, heroChaos],
+    [finish, sound, inspector, salesXray, heroChaos, orbitMode, overdrive],
   )
 
   const filtered = useMemo(() => {

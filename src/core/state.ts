@@ -41,10 +41,22 @@ function loadFinish(): FinishId {
   return 'obsidian'
 }
 
+export type DistrictId = 'labs' | 'stack' | 'vault' | 'lighthouse' | 'minaret' | 'river'
+
 export interface WhisperNote {
   id: number
   tag: string
   text: string
+}
+
+export interface SfxBurst {
+  id: number
+  jp: string
+  en: string
+  tone: 'acid' | 'blood' | 'cyan'
+  x: number // viewport % 15..85
+  y: number // viewport % 18..82
+  rot: number
 }
 
 export interface AppState {
@@ -55,6 +67,9 @@ export interface AppState {
   salesXray: boolean
   heroChaos: boolean
   stackExploded: boolean
+  orbitMode: boolean
+  orbitDistrict: DistrictId
+  overdrive: boolean
   activeSection: string
   heroPillar: 0 | 1 | 2
   activeLab: LabId
@@ -62,6 +77,7 @@ export interface AppState {
   selectedCommission: string | null
   toast: { id: number; text: string } | null
   whisper: WhisperNote
+  sfxBursts: SfxBurst[]
   // Privacy-first local session telemetry
   startedAt: number
   elapsedSec: number
@@ -75,7 +91,7 @@ export interface AppState {
 const INITIAL_WHISPER: WhisperNote = {
   id: 0,
   tag: 'NARRATOR',
-  text: 'Welcome to the island. Flip “3 Freelancers & A Prayer” and watch it burn — or press S to see how this page is selling to you.',
+  text: 'Welcome to the island. Press O to orbit the 3D city freely, X for Sakuga Overdrive, or flip “3 Freelancers & A Prayer”.',
 }
 
 export const appStore = createStore<AppState>({
@@ -86,6 +102,9 @@ export const appStore = createStore<AppState>({
   salesXray: false,
   heroChaos: false,
   stackExploded: true,
+  orbitMode: false,
+  orbitDistrict: 'minaret',
+  overdrive: false,
   activeSection: 'hero',
   heroPillar: 0,
   activeLab: 'stream',
@@ -93,6 +112,7 @@ export const appStore = createStore<AppState>({
   selectedCommission: null,
   toast: null,
   whisper: INITIAL_WHISPER,
+  sfxBursts: [],
   startedAt: typeof performance !== 'undefined' ? performance.now() : 0,
   elapsedSec: 0,
   maxScrollPct: 0,
@@ -105,6 +125,25 @@ export const appStore = createStore<AppState>({
 let toastSeq = 0
 let toastTimer = 0
 let whisperSeq = 1
+let sfxSeq = 0
+
+export function spawnSfx(
+  jp: string,
+  en: string,
+  tone: 'acid' | 'blood' | 'cyan' = 'acid',
+  x?: number,
+  y?: number,
+) {
+  const id = ++sfxSeq
+  const px = x ?? 26 + ((id * 37) % 48)
+  const py = y ?? 24 + ((id * 29) % 46)
+  const rot = ((id % 2 === 0 ? 1 : -1) * (6 + ((id * 5) % 11)))
+  const burst: SfxBurst = { id, jp, en, tone, x: px, y: py, rot }
+  appStore.set((s) => ({ sfxBursts: [...s.sfxBursts.slice(-4), burst] }))
+  window.setTimeout(() => {
+    appStore.set((s) => ({ sfxBursts: s.sfxBursts.filter((b) => b.id !== id) }))
+  }, 780)
+}
 
 export function notify(text: string, ms = 2900) {
   const id = ++toastSeq
@@ -120,10 +159,57 @@ export function sayWhisper(tag: string, text: string) {
   appStore.set({ whisper: { id, tag, text } })
 }
 
+export function toggleOrbitMode(force?: boolean) {
+  const next = typeof force === 'boolean' ? force : !appStore.get().orbitMode
+  appStore.set((s) => ({ orbitMode: next, interactions: s.interactions + 1 }))
+  document.body.classList.toggle('is-orbit-mode', next)
+  if (next) {
+    spawnSfx('解放!!', '3D FREE ORBIT', 'cyan', 50, 26)
+    notify('3D Island Director Mode — Drag to orbit · Scroll to zoom · Click any district')
+    sayWhisper('3D DIRECTOR', 'Dossier curtains parted. Spin the Casablanca server-island 360° or click any district marker.')
+  } else {
+    spawnSfx('復帰!', 'DOSSIER LOCKED', 'acid', 50, 26)
+    notify('Returned to Dossier Scroll')
+    sayWhisper('NARRATOR', 'Back on rails. Scroll to fly the camera through all six episodes.')
+  }
+  return next
+}
+
+export function focusDistrict(district: DistrictId) {
+  appStore.set((s) => ({ orbitDistrict: district, interactions: s.interactions + 1 }))
+  const notes: Record<DistrictId, [string, string, string]> = {
+    minaret: ['本部!', 'CASABLANCA HQ', 'Casablanca 33.57°N — same winter clock as London, 1h from Paris, zero Silicon Valley burn rate.'],
+    river: ['奔流!', 'DATA WATERFALLS', 'Dual cyan streams carrying partitioned event traffic. Un-tuned stacks spill 24% of this over the cliff.'],
+    labs: ['実弾!', 'LIVE FIRE SKYLINE', 'Every lit window is an isolated worker replica with circuit-breakers and sub-40ms p99 budgets.'],
+    stack: ['四層!', '4-SLAB TOWER', 'Edge → Streaming → ML Intent → Checkout Copy: engineered by one principal brain with zero handoffs.'],
+    vault: ['金庫!', 'REVENUE VAULT', 'Fixed-scope commissions priced against measurable ARR lift — zero hourly agency padding.'],
+    lighthouse: ['灯台!', 'DEAL BEACON', 'Direct principal line. Configure a 30-second brief and get concrete architecture notes in < 24h.'],
+  }
+  const [jp, en, quip] = notes[district]
+  spawnSfx(jp, en, district === 'vault' || district === 'minaret' ? 'acid' : 'cyan')
+  sayWhisper(en, quip)
+}
+
+export function toggleOverdrive() {
+  const next = !appStore.get().overdrive
+  appStore.set((s) => ({ overdrive: next, interactions: s.interactions + 1 }))
+  if (next) {
+    spawnSfx('覚醒!!', 'SAKUGA OVERDRIVE', 'blood', 52, 30)
+    notify('⚡ SAKUGA OVERDRIVE UNLEASHED — Comets, 2× packet rail & climax ink')
+    sayWhisper('SAKUGA 120%', 'Studio Trigger climax budget activated. Watch the sky dome — meteors & twin searchlights online.')
+  } else {
+    spawnSfx('解除', 'CRUISE MODE', 'acid', 52, 30)
+    notify('Sakuga Overdrive disengaged')
+    sayWhisper('EQUILIBRIUM', 'Back to cruising altitude. Still faster than your competitor’s staging server.')
+  }
+  return next
+}
+
 export function toggleSalesXray() {
   const next = !appStore.get().salesXray
   appStore.set((s) => ({ salesXray: next, interactions: s.interactions + 1 }))
   if (next) {
+    spawnSfx('透視!!', 'SALES X-RAY', 'acid')
     notify('Sales Psychology X-Ray ON — persuasion mechanics revealed')
     sayWhisper('META-SALES', 'Bold move. Now you can see every psychological lever this page is pulling on you in real time.')
   } else {
@@ -140,11 +226,13 @@ export function setHeroChaos(chaos: boolean) {
     chaosTriggered: s.chaosTriggered + (chaos ? 1 : 0),
   }))
   if (chaos) {
+    spawnSfx('崩壊!!', 'FRIDAY 5PM DEPLOY', 'blood', 48, 34)
     sayWhisper(
       'REALITY CHECK',
       'Painfully familiar? Backend blames Frontend, Agency asks for 6 more weeks, and your Stripe webhook just timed out.',
     )
   } else {
+    spawnSfx('28ms!!', 'ORDER RESTORED', 'cyan', 48, 34)
     sayWhisper(
       'EQUILIBRIUM',
       'Order restored: 28ms p99, one accountable architect, zero Monday-morning alignment theater.',
@@ -160,6 +248,13 @@ export function setFinish(finish: FinishId) {
   } catch {
     /* ignore */
   }
+  const sfxMap: Record<FinishId, [string, string, 'acid' | 'cyan' | 'blood']> = {
+    obsidian: ['黄昏!', 'SUNSET SKY', 'acid'],
+    neon: ['夜勤!', 'NEON CARBON', 'cyan'],
+    titanium: ['紅月!', 'BLOOD MOON', 'blood'],
+  }
+  const [jp, en, tone] = sfxMap[finish]
+  spawnSfx(jp, en, tone, 74, 20)
   const quips: Record<FinishId, string> = {
     obsidian: 'Sunset. The golden hour where deploys go out and nobody panics.',
     neon: 'Night shift. Every lit window is a server I would trust with your Black Friday.',
@@ -174,6 +269,7 @@ export function recordLab(lab: LabId) {
     interactions: s.interactions + 1,
     labsExplored: s.labsExplored.includes(lab) ? s.labsExplored : [...s.labsExplored, lab],
   }))
+  spawnSfx('実弾!', lab.toUpperCase(), 'cyan')
   const quips: Record<LabId, string> = {
     stream: '1.0 KB of HyperLogLog registers tracking unique buyers within ~1.8% of an exact Set. Your RAM bill says thank you.',
     cluster: 'Go ahead — click an API replica on the canvas to assassinate it mid-traffic. Watch the circuit breaker shrug.',

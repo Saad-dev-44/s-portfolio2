@@ -1,5 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
-import { appStore, notify, recordInteraction, sayWhisper, scrollToSection, useStore, type FinishId } from '../core/state'
+import {
+  appStore,
+  focusDistrict,
+  notify,
+  recordInteraction,
+  sayWhisper,
+  scrollToSection,
+  spawnSfx,
+  useStore,
+  type FinishId,
+} from '../core/state'
 import { acoustic } from '../core/sound'
 import type { LandmarkId, World, WorldMode } from './World'
 
@@ -7,13 +17,13 @@ const SECTION_ORDER = ['hero', 'simulator', 'suites', 'architecture', 'commissio
 
 const MODE_OF: Record<FinishId, WorldMode> = { obsidian: 'sunset', neon: 'night', titanium: 'blood' }
 
-const LABELS: { id: LandmarkId; ep: string; title: string; jp: string; target: string | null }[] = [
-  { id: 'river', ep: 'EP.02', title: 'The Leak', jp: '漏れ', target: 'simulator' },
-  { id: 'labs', ep: 'EP.03', title: 'Live Fire', jp: '実弾', target: 'suites' },
-  { id: 'stack', ep: 'EP.04', title: 'The Tower', jp: '塔', target: 'architecture' },
-  { id: 'vault', ep: 'EP.05', title: 'The Price', jp: '値段', target: 'commissions' },
-  { id: 'lighthouse', ep: 'EP.06', title: 'The Deal', jp: '契約', target: 'concierge' },
-  { id: 'minaret', ep: 'HQ', title: 'Casablanca', jp: '本部', target: null },
+export const ISLAND_LABELS: { id: LandmarkId; ep: string; title: string; jp: string; target: string | null; spec: string }[] = [
+  { id: 'minaret', ep: 'HQ', title: 'Casablanca', jp: '本部', target: null, spec: '33.57°N · GMT+1 · Direct Principal Seat' },
+  { id: 'river', ep: 'EP.02', title: 'The Leak', jp: '漏れ', target: 'simulator', spec: 'Partitioned Event Stream · Funnel Loss Model' },
+  { id: 'labs', ep: 'EP.03', title: 'Live Fire', jp: '実弾', target: 'suites', spec: 'Kafka HLL · Chaos Mesh · Adam MLP · Bayesian CRO' },
+  { id: 'stack', ep: 'EP.04', title: 'The Tower', jp: '塔', target: 'architecture', spec: '4-Slab Vertical Stack · Zero Team Handoff' },
+  { id: 'vault', ep: 'EP.05', title: 'The Price', jp: '値段', target: 'commissions', spec: 'Fixed-Scope Commissions · 10× ROI Anchor' },
+  { id: 'lighthouse', ep: 'EP.06', title: 'The Deal', jp: '契約', target: 'concierge', spec: '30-Second Dossier · < 24h Architect Reply' },
 ]
 
 export function WorldCanvas() {
@@ -26,6 +36,9 @@ export function WorldCanvas() {
   const heroChaos = useStore(appStore, (s) => s.heroChaos)
   const finish = useStore(appStore, (s) => s.finish)
   const exploded = useStore(appStore, (s) => s.stackExploded)
+  const orbitMode = useStore(appStore, (s) => s.orbitMode)
+  const orbitDistrict = useStore(appStore, (s) => s.orbitDistrict)
+  const overdrive = useStore(appStore, (s) => s.overdrive)
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -37,6 +50,10 @@ export function WorldCanvas() {
     let velocity = 0
     let lastY = window.scrollY
     let labelFade = 1
+    let dragging = false
+    let dragX = 0
+    let dragY = 0
+    let dragMoved = 0
 
     const pt = { x: 0, y: 0, visible: false }
 
@@ -97,26 +114,32 @@ export function WorldCanvas() {
           return
         }
         worldRef.current = world
-        world.setMode(MODE_OF[appStore.get().finish])
-        world.setChaos(appStore.get().heroChaos)
-        world.setExploded(appStore.get().stackExploded)
+        const snap = appStore.get()
+        world.setMode(MODE_OF[snap.finish])
+        world.setChaos(snap.heroChaos)
+        world.setExploded(snap.stackExploded)
+        world.setOverdrive(snap.overdrive)
+        world.setOrbitMode(snap.orbitMode)
         resize()
         world.setStation(computeStation())
         world.onFrame = (wd) => {
-          // scroll velocity → manga speed lines
+          const snapNow = appStore.get()
+          // scroll velocity + overdrive → manga speed lines
           const y = window.scrollY
           const dy = Math.abs(y - lastY)
           lastY = y
-          velocity += (Math.min(1, dy / 90) - velocity) * 0.18
+          const targetVel = Math.max(Math.min(1, dy / 90), snapNow.overdrive ? 0.16 : 0)
+          velocity += (targetVel - velocity) * 0.18
           drawSpeedLines(velocity * 0.9)
 
-          // landmark labels: visible in the hero and the finale only
+          // landmark labels: always visible in Free-Orbit mode, otherwise in Hero and Colophon
           const vh = window.innerHeight
           const heroVis = 1 - Math.min(1, Math.max(0, (y - vh * 0.15) / (vh * 0.45)))
           const doc = document.documentElement.scrollHeight
           const endVis = Math.min(1, Math.max(0, (y + vh * 1.6 - doc) / (vh * 0.6)))
-          labelFade += (Math.max(heroVis, endVis) - labelFade) * 0.2
-          LABELS.forEach((l, i) => {
+          const targetFade = snapNow.orbitMode ? 1 : Math.max(heroVis, endVis)
+          labelFade += (targetFade - labelFade) * 0.22
+          ISLAND_LABELS.forEach((l, i) => {
             const el = labelRefs.current[i]
             if (!el) return
             wd.project(l.id, pt)
@@ -132,15 +155,47 @@ export function WorldCanvas() {
       .catch(() => setFailed(true))
 
     const onScroll = () => world?.setStation(computeStation())
+    const onPointerDown = (e: PointerEvent) => {
+      if (!appStore.get().orbitMode) return
+      const t = e.target as HTMLElement
+      if (t.closest('button, a, [data-no-orbit]')) return
+      dragging = true
+      dragX = e.clientX
+      dragY = e.clientY
+      dragMoved = 0
+    }
     const onPointer = (e: PointerEvent) => {
       world?.setPointer((e.clientX / window.innerWidth) * 2 - 1, -((e.clientY / window.innerHeight) * 2 - 1))
+      if (dragging && appStore.get().orbitMode) {
+        const dx = e.clientX - dragX
+        const dy = e.clientY - dragY
+        dragX = e.clientX
+        dragY = e.clientY
+        dragMoved += Math.abs(dx) + Math.abs(dy)
+        world?.orbitDrag(dx, dy)
+      }
+    }
+    const onPointerUp = () => {
+      dragging = false
+    }
+    const onWheel = (e: WheelEvent) => {
+      if (!appStore.get().orbitMode) return
+      e.preventDefault()
+      world?.orbitZoom(e.deltaY)
     }
     const onClick = (e: MouseEvent) => {
+      if (dragMoved > 8) {
+        dragMoved = 0
+        return
+      }
       const t = e.target as HTMLElement
       if (!t || t.closest('button, a, input, textarea, select, label, canvas:not(.world-canvas), [data-no-pulse]')) return
-      if (!t.closest('[data-world-hit]')) return
+      if (!appStore.get().orbitMode && !t.closest('[data-world-hit]')) return
       world?.pulse()
-      acoustic.tap(0.7)
+      acoustic.impact()
+      const px = Math.round((e.clientX / Math.max(1, window.innerWidth)) * 100)
+      const py = Math.round((e.clientY / Math.max(1, window.innerHeight)) * 100)
+      spawnSfx('ドーン!!', 'SHOCKWAVE', 'acid', Math.min(86, Math.max(14, px)), Math.min(82, Math.max(18, py)))
       recordInteraction()
     }
     const onVis = () => {
@@ -151,7 +206,10 @@ export function WorldCanvas() {
 
     window.addEventListener('resize', resize)
     window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('pointerdown', onPointerDown)
     window.addEventListener('pointermove', onPointer, { passive: true })
+    window.addEventListener('pointerup', onPointerUp)
+    window.addEventListener('wheel', onWheel, { passive: false })
     window.addEventListener('click', onClick)
     document.addEventListener('visibilitychange', onVis)
     const ro = new ResizeObserver(onScroll)
@@ -161,7 +219,10 @@ export function WorldCanvas() {
       disposed = true
       window.removeEventListener('resize', resize)
       window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('pointerdown', onPointerDown)
       window.removeEventListener('pointermove', onPointer)
+      window.removeEventListener('pointerup', onPointerUp)
+      window.removeEventListener('wheel', onWheel)
       window.removeEventListener('click', onClick)
       document.removeEventListener('visibilitychange', onVis)
       ro.disconnect()
@@ -179,26 +240,46 @@ export function WorldCanvas() {
   useEffect(() => {
     worldRef.current?.setExploded(exploded)
   }, [exploded])
+  useEffect(() => {
+    worldRef.current?.setOrbitMode(orbitMode)
+  }, [orbitMode])
+  useEffect(() => {
+    if (orbitMode) {
+      worldRef.current?.focusLandmark(orbitDistrict)
+    }
+  }, [orbitDistrict, orbitMode])
+  useEffect(() => {
+    worldRef.current?.setOverdrive(overdrive)
+  }, [overdrive])
 
   return (
-    <div className={`world ${ready ? 'is-ready' : ''} ${failed ? 'is-failed' : ''}`} aria-hidden={false}>
+    <div
+      className={`world ${ready ? 'is-ready' : ''} ${failed ? 'is-failed' : ''} ${orbitMode ? 'is-orbit' : ''}`}
+      aria-hidden={false}
+    >
       <canvas ref={canvasRef} className="world-canvas" aria-label="Interactive 3D island of Saad's systems" />
       <canvas ref={linesRef} className="world-lines" aria-hidden="true" />
       <div className="world-labels">
-        {LABELS.map((l, i) => (
+        {ISLAND_LABELS.map((l, i) => (
           <button
             key={l.id}
             type="button"
             ref={(el) => {
               labelRefs.current[i] = el
             }}
-            className={`world-label ${l.target ? '' : 'is-hq'}`}
+            className={`world-label ${l.target ? '' : 'is-hq'} ${orbitMode && orbitDistrict === l.id ? 'is-focused' : ''}`}
             onClick={() => {
-              acoustic.tap(1.1)
+              acoustic.whoosh()
+              if (appStore.get().orbitMode) {
+                focusDistrict(l.id)
+                return
+              }
               if (l.target) {
+                spawnSfx(l.jp, l.ep, 'cyan')
                 scrollToSection(l.target)
               } else {
                 worldRef.current?.pulse()
+                spawnSfx('本部!', 'CASABLANCA HQ', 'acid')
                 sayWhisper('HQ', 'Casablanca, 33.57°N. Same timezone as London in winter, cheaper than London always.')
                 notify('Signal sent from Casablanca HQ')
               }

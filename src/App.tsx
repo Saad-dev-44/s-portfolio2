@@ -1,11 +1,13 @@
 import { useEffect } from 'react'
-import { appStore, notify, sayWhisper, setFinish, toggleSalesXray } from './core/state'
+import { appStore, notify, sayWhisper, setFinish, toggleOrbitMode, toggleOverdrive, toggleSalesXray } from './core/state'
 import { acoustic } from './core/sound'
 import { AtelierBar } from './components/AtelierBar'
 import { WorldCanvas } from './world/WorldCanvas'
 import { CommandPalette } from './components/CommandPalette'
 import { InspectorOverlay } from './components/InspectorOverlay'
 import { ToastCapsule } from './components/ToastCapsule'
+import { MangaSfx } from './components/MangaSfx'
+import { DirectorHud } from './components/DirectorHud'
 import { HeroSection } from './sections/HeroSection'
 import { TwinSimulator } from './sections/TwinSimulator'
 import { InteractiveLabs } from './sections/InteractiveLabs'
@@ -17,6 +19,16 @@ import { FooterSection } from './sections/FooterSection'
 export default function App() {
   useEffect(() => {
     document.documentElement.setAttribute('data-finish', appStore.get().finish)
+    const params = new URLSearchParams(window.location.search)
+    if (params.get('overdrive') === '1') toggleOverdrive()
+    if (params.get('orbit') === '1') toggleOrbitMode(true)
+    const hash = window.location.hash.replace(/^#/, '')
+    if (hash) {
+      window.setTimeout(() => {
+        const el = document.getElementById(hash)
+        if (el) el.scrollIntoView({ behavior: 'instant' as ScrollBehavior, block: 'start' })
+      }, 60)
+    }
   }, [])
 
   // Smooth scroll-reveal observer
@@ -111,6 +123,7 @@ export default function App() {
 
       if (e.key === 'Escape') {
         if (appStore.get().paletteOpen) appStore.set({ paletteOpen: false })
+        else if (appStore.get().orbitMode) toggleOrbitMode(false)
         else if (appStore.get().inspector) appStore.set({ inspector: false })
         return
       }
@@ -120,6 +133,12 @@ export default function App() {
       if (e.key === '/') {
         e.preventDefault()
         appStore.set({ paletteOpen: true })
+      } else if (e.key === 'o' || e.key === 'O') {
+        acoustic.impact()
+        toggleOrbitMode()
+      } else if (e.key === 'x' || e.key === 'X') {
+        acoustic.impact()
+        toggleOverdrive()
       } else if (e.key === 's' || e.key === 'S') {
         acoustic.confirm()
         toggleSalesXray()
@@ -151,7 +170,7 @@ export default function App() {
       <WorldCanvas />
       <div className="paper-grain" aria-hidden="true" />
       <AtelierBar />
-      <main id="main-content">
+      <main id="main-content" className="dossier-curtain">
         <HeroSection />
         <TwinSimulator />
         <InteractiveLabs />
@@ -159,7 +178,11 @@ export default function App() {
         <CommissionsSection />
         <ConciergeSection />
       </main>
-      <FooterSection />
+      <div className="dossier-curtain">
+        <FooterSection />
+      </div>
+      <DirectorHud />
+      <MangaSfx />
       <CommandPalette />
       <InspectorOverlay />
       <ToastCapsule />

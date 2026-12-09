@@ -646,8 +646,9 @@ html[data-finish='titanium'] .sentient-ribbon {
 .seg-pill {
   padding: 0;
   gap: 0;
-  border: 2px solid var(--border-strong);
-  background: transparent;
+  border: 2px solid #000;
+  background: rgba(18, 12, 13, 0.94);
+  box-shadow: 4px 4px 0 #000;
 }
 
 .seg-pill button {
@@ -1815,5 +1816,528 @@ em {
   .scribble--click,
   .xray-trigger__dot {
     animation: none !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+ *  DIRECTOR'S CUT — EYECATCH, KINETIC MANGA SFX, CHAPTER SPINE & 3D ORBIT HUD
+ * ═══════════════════════════════════════════════════════════════════════════ */
+
+/* 1. Studio Trigger 0.9s Split-Curtain Eyecatch */
+.eyecatch {
+  position: fixed;
+  inset: 0;
+  z-index: 260;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.eyecatch__panel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 54%;
+  background: var(--ink-black);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  color: var(--paper);
+  font-family: var(--font-display);
+  letter-spacing: 0.04em;
+}
+
+.eyecatch__panel--top {
+  top: 0;
+  font-size: clamp(2rem, 5vw, 4.4rem);
+  border-bottom: 4px solid var(--blood);
+  animation: eyecatchTop 0.85s 0.14s cubic-bezier(0.75, 0, 0.2, 1) forwards;
+}
+
+.eyecatch__panel--top em {
+  font-family: var(--font-jp);
+  font-size: clamp(0.9rem, 1.8vw, 1.5rem);
+  color: var(--acid);
+}
+
+.eyecatch__panel--bot {
+  bottom: 0;
+  font-family: var(--font-mono);
+  font-size: clamp(0.85rem, 1.4vw, 1.1rem);
+  font-weight: 800;
+  letter-spacing: 0.28em;
+  color: var(--acid);
+  border-top: 4px solid var(--acid);
+  animation: eyecatchBot 0.85s 0.14s cubic-bezier(0.75, 0, 0.2, 1) forwards;
+}
+
+.eyecatch__slash {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  top: 50%;
+  height: 8px;
+  background: var(--acid);
+  box-shadow: 0 0 24px var(--blood);
+  transform: translateY(-50%) rotate(-2.5deg);
+  animation: eyecatchSlash 0.78s 0.08s ease-out forwards;
+}
+
+@keyframes eyecatchTop {
+  to {
+    transform: translateY(-108%);
+  }
+}
+
+@keyframes eyecatchBot {
+  to {
+    transform: translateY(108%);
+  }
+}
+
+@keyframes eyecatchSlash {
+  0% {
+    opacity: 1;
+    transform: translateY(-50%) rotate(-2.5deg) scaleX(0.2);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-50%) rotate(-2.5deg) scaleX(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-50%) rotate(-2.5deg) scaleX(1.3);
+  }
+}
+
+/* 2. Kinetic Manga Onomatopoeia SFX Layer */
+.manga-sfx-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 230;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.manga-sfx {
+  position: absolute;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  translate: -50% -50%;
+  transform: rotate(var(--sfx-rot, -8deg));
+  animation: sfxSlam 0.76s cubic-bezier(0.18, 1.65, 0.32, 1) forwards;
+}
+
+.manga-sfx__jp {
+  font-family: var(--font-jp);
+  font-size: clamp(2.1rem, 4.4vw, 3.6rem);
+  line-height: 1;
+  color: var(--acid);
+  -webkit-text-stroke: 3px #000;
+  paint-order: stroke fill;
+  text-shadow:
+    5px 5px 0 var(--blood),
+    8px 8px 0 #000;
+  white-space: nowrap;
+}
+
+.manga-sfx__en {
+  margin-top: -2px;
+  padding: 2px 8px;
+  background: var(--ink-black);
+  color: #fff;
+  border: 2px solid #000;
+  box-shadow: 3px 3px 0 #000;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.manga-sfx--blood .manga-sfx__jp {
+  color: var(--blood);
+  text-shadow:
+    5px 5px 0 var(--acid),
+    8px 8px 0 #000;
+}
+
+.manga-sfx--cyan .manga-sfx__jp {
+  color: var(--cyan);
+  text-shadow:
+    5px 5px 0 var(--blood),
+    8px 8px 0 #000;
+}
+
+@keyframes sfxSlam {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--sfx-rot, -8deg)) scale(2.3);
+  }
+  22% {
+    opacity: 1;
+    transform: rotate(var(--sfx-rot, -8deg)) scale(0.94);
+  }
+  42% {
+    opacity: 1;
+    transform: rotate(var(--sfx-rot, -8deg)) scale(1.04);
+  }
+  75% {
+    opacity: 1;
+    transform: rotate(var(--sfx-rot, -8deg)) translateY(-6px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--sfx-rot, -8deg)) translateY(-22px) scale(0.88);
+  }
+}
+
+/* 3. Right-Edge Vertical Manga Chapter Spine */
+.chapter-spine {
+  position: fixed;
+  right: 12px;
+  top: 50%;
+  translate: 0 -50%;
+  z-index: 95;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.chapter-spine__btn {
+  width: 36px;
+  padding: 6px 0;
+  background: rgba(18, 12, 13, 0.88);
+  color: var(--paper);
+  border: 2px solid #000;
+  box-shadow: 3px 3px 0 #000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  transition:
+    transform 0.14s ease,
+    background-color 0.14s ease,
+    color 0.14s ease;
+}
+
+.chapter-spine__num {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.chapter-spine__jp {
+  font-family: var(--font-jp);
+  font-size: 13px;
+  line-height: 1.05;
+  color: var(--blood);
+}
+
+.chapter-spine__btn:hover {
+  transform: translate(-2px, -1px);
+  background: var(--paper);
+  color: #000;
+}
+
+.chapter-spine__btn.is-active {
+  background: var(--acid);
+  color: #000;
+  box-shadow: 4px 4px 0 var(--blood);
+  transform: translateX(-3px);
+}
+
+.chapter-spine__btn.is-active .chapter-spine__jp {
+  color: #000;
+}
+
+/* 4. Top-Right Floating 3D Island Director Controls (below Narrator Ribbon) */
+.director-dock {
+  position: fixed;
+  right: 14px;
+  top: calc(var(--header-h) + 12px);
+  z-index: 96;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.director-btn {
+  height: 38px;
+  padding: 0 13px;
+  background: rgba(18, 12, 13, 0.94);
+  color: var(--paper);
+  border: 2.5px solid var(--paper);
+  box-shadow: 4px 4px 0 #000;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition:
+    transform 0.13s ease,
+    background-color 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.director-btn:hover {
+  transform: translate(-2px, -2px);
+  background: var(--paper);
+  color: #000;
+  border-color: #000;
+}
+
+.director-btn kbd {
+  padding: 1px 5px;
+  border: 1.5px solid currentColor;
+  background: transparent;
+  color: inherit;
+  font-size: 9.5px;
+}
+
+.director-btn__led {
+  width: 7px;
+  height: 7px;
+  background: var(--cyan);
+  box-shadow: 0 0 8px var(--cyan);
+}
+
+.director-btn.is-active.is-cyan {
+  background: var(--cyan);
+  color: #000;
+  border-color: #000;
+  box-shadow: 5px 5px 0 #000;
+}
+
+.director-btn.is-active.is-cyan .director-btn__led {
+  background: #000;
+  box-shadow: none;
+}
+
+.director-btn.is-active.is-blood {
+  background: var(--blood);
+  color: #fff;
+  border-color: #000;
+  box-shadow: 5px 5px 0 var(--acid);
+}
+
+/* 5. Free-Orbit Dossier Curtain Parting & Interactive 3D Inspector Bar */
+.dossier-curtain {
+  transition:
+    opacity 0.36s ease,
+    transform 0.42s cubic-bezier(0.2, 1, 0.3, 1);
+}
+
+body.is-orbit-mode {
+  overflow: hidden;
+  cursor: grab;
+}
+
+body.is-orbit-mode:active {
+  cursor: grabbing;
+}
+
+body.is-orbit-mode .dossier-curtain {
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.96) translateY(26px);
+}
+
+body.is-orbit-mode .world-label {
+  display: grid !important;
+}
+
+.world-label.is-focused {
+  background: var(--cyan) !important;
+  color: #000 !important;
+  border-color: #000 !important;
+  box-shadow: 6px 6px 0 var(--blood) !important;
+}
+
+.world-label.is-focused .world-label__ep,
+.world-label.is-focused .world-label__jp {
+  color: #000 !important;
+}
+
+.orbit-hud {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  translate: -50% 0;
+  z-index: 125;
+  width: min(880px, calc(100vw - 32px));
+  background: rgba(18, 12, 13, 0.95);
+  border: 3px solid var(--paper);
+  box-shadow: 10px 10px 0 #000;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  cursor: default;
+  animation: whisperSlide 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.orbit-hud__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.orbit-hud__badge {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--cyan);
+}
+
+.orbit-hud__close {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--paper);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.orbit-hud__close:hover {
+  color: var(--acid);
+}
+
+.orbit-hud__tabs {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.orbit-tab {
+  padding: 7px 8px;
+  background: var(--surface-2);
+  border: 2px solid var(--border-strong);
+  color: var(--paper);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  position: relative;
+  transition:
+    background-color 0.14s,
+    color 0.14s,
+    border-color 0.14s;
+}
+
+.orbit-tab__ep {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 800;
+  color: var(--acid);
+}
+
+.orbit-tab > span:nth-child(2) {
+  font-family: var(--font-display);
+  font-size: 15px;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+.orbit-tab em {
+  position: absolute;
+  right: 6px;
+  top: 5px;
+  font-family: var(--font-jp);
+  font-size: 12px;
+  color: var(--blood);
+}
+
+.orbit-tab:hover {
+  border-color: var(--paper);
+}
+
+.orbit-tab.is-active {
+  background: var(--acid);
+  color: #000;
+  border-color: #000;
+  box-shadow: 3px 3px 0 var(--blood);
+}
+
+.orbit-tab.is-active .orbit-tab__ep,
+.orbit-tab.is-active em {
+  color: #000;
+}
+
+.orbit-hud__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+  border-top: 2px dashed var(--border);
+}
+
+.orbit-hud__spec {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.orbit-hud__spec strong {
+  font-family: var(--font-display);
+  font-size: 17px;
+  letter-spacing: 0.02em;
+  color: var(--paper);
+}
+
+.orbit-hud__spec span {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-2);
+}
+
+body.is-orbit-mode .director-dock {
+  bottom: auto;
+  top: calc(var(--header-h) + 14px);
+}
+
+@media (max-width: 1120px) {
+  .chapter-spine {
+    display: none;
+  }
+}
+
+@media (max-width: 820px) {
+  .orbit-hud__tabs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .director-btn kbd {
+    display: none;
+  }
+  .director-dock {
+    right: 10px;
+    top: calc(var(--header-h) + 8px);
+  }
+  .director-btn {
+    height: 32px;
+    padding: 0 9px;
+    font-size: 9.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eyecatch {
+    display: none !important;
+  }
+  .manga-sfx {
+    animation-duration: 0.25s !important;
   }
 }
