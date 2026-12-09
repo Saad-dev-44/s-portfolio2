@@ -5,6 +5,7 @@ import {
   spawnSfx,
   toggleOrbitMode,
   toggleOverdrive,
+  togglePsycho,
   useStore,
 } from '../core/state'
 import { acoustic } from '../core/sound'
@@ -23,6 +24,7 @@ export function DirectorHud() {
   const orbitMode = useStore(appStore, (s) => s.orbitMode)
   const orbitDistrict = useStore(appStore, (s) => s.orbitDistrict)
   const overdrive = useStore(appStore, (s) => s.overdrive)
+  const psycho = useStore(appStore, (s) => s.psycho)
   const activeSection = useStore(appStore, (s) => s.activeSection)
 
   const currentInfo = ISLAND_LABELS.find((l) => l.id === orbitDistrict) ?? ISLAND_LABELS[0]
@@ -55,8 +57,23 @@ export function DirectorHud() {
         })}
       </aside>
 
-      {/* Bottom-Left Floating 3D Island Director Controls */}
+      {/* Top-Right Floating 3D Island Director & Psycho Controls */}
       <div className="director-dock" data-no-pulse data-no-orbit>
+        <button
+          type="button"
+          id="toggle-psycho-btn"
+          className={`director-btn director-btn--psycho ${psycho ? 'is-active is-psycho' : ''}`}
+          onClick={() => {
+            acoustic.psycho()
+            togglePsycho()
+          }}
+          aria-pressed={psycho}
+          title="Unleash Total Black Eclipse, 4 SEELE Monoliths & Zero-Mercy Psycho Mode (Shortcut: P)"
+        >
+          <span>{psycho ? '☠ Psycho ON' : '☠ Psycho'}</span>
+          <kbd>P</kbd>
+        </button>
+
         <button
           type="button"
           id="toggle-orbit-btn"
@@ -69,7 +86,7 @@ export function DirectorHud() {
           title="Part the dossier curtains and spin/zoom the 3D island freely (Shortcut: O)"
         >
           <span className="director-btn__led" aria-hidden="true" />
-          <span>{orbitMode ? 'Exit 3D Orbit' : '3D Island Orbit'}</span>
+          <span>{orbitMode ? 'Exit 3D' : '3D Orbit'}</span>
           <kbd>O</kbd>
         </button>
 

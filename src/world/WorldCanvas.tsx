@@ -3,7 +3,7 @@ import {
   appStore,
   focusDistrict,
   notify,
-  recordInteraction,
+  recordSkyExecution,
   sayWhisper,
   scrollToSection,
   spawnSfx,
@@ -39,6 +39,7 @@ export function WorldCanvas() {
   const orbitMode = useStore(appStore, (s) => s.orbitMode)
   const orbitDistrict = useStore(appStore, (s) => s.orbitDistrict)
   const overdrive = useStore(appStore, (s) => s.overdrive)
+  const psycho = useStore(appStore, (s) => s.psycho)
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -74,13 +75,15 @@ export function WorldCanvas() {
       return i + Math.min(1, Math.max(0, (f - 0.5) / 0.5))
     }
 
-    const drawSpeedLines = (strength: number) => {
+    const drawSpeedLines = (strength: number, bloodTint: boolean) => {
       const w = lines.width, h = lines.height
       lctx.clearRect(0, 0, w, h)
       if (strength < 0.04) return
       const cx = w * 0.5, cy = h * 0.5
       const R = Math.hypot(w, h) * 0.6
-      lctx.fillStyle = `rgba(10, 6, 8, ${Math.min(0.85, strength)})`
+      lctx.fillStyle = bloodTint
+        ? `rgba(220, 16, 12, ${Math.min(0.65, strength * 0.72)})`
+        : `rgba(10, 6, 8, ${Math.min(0.85, strength)})`
       const n = 110
       for (let i = 0; i < n; i++) {
         const a = (i / n) * Math.PI * 2 + Math.random() * 0.05
@@ -119,20 +122,19 @@ export function WorldCanvas() {
         world.setChaos(snap.heroChaos)
         world.setExploded(snap.stackExploded)
         world.setOverdrive(snap.overdrive)
+        world.setPsycho(snap.psycho)
         world.setOrbitMode(snap.orbitMode)
         resize()
         world.setStation(computeStation())
         world.onFrame = (wd) => {
           const snapNow = appStore.get()
-          // scroll velocity + overdrive → manga speed lines
           const y = window.scrollY
           const dy = Math.abs(y - lastY)
           lastY = y
-          const targetVel = Math.max(Math.min(1, dy / 90), snapNow.overdrive ? 0.16 : 0)
+          const targetVel = Math.max(Math.min(1, dy / 90), snapNow.overdrive || snapNow.psycho ? 0.19 : 0)
           velocity += (targetVel - velocity) * 0.18
-          drawSpeedLines(velocity * 0.9)
+          drawSpeedLines(velocity * 0.9, snapNow.psycho)
 
-          // landmark labels: always visible in Free-Orbit mode, otherwise in Hero and Colophon
           const vh = window.innerHeight
           const heroVis = 1 - Math.min(1, Math.max(0, (y - vh * 0.15) / (vh * 0.45)))
           const doc = document.documentElement.scrollHeight
@@ -192,11 +194,11 @@ export function WorldCanvas() {
       if (!t || t.closest('button, a, input, textarea, select, label, canvas:not(.world-canvas), [data-no-pulse]')) return
       if (!appStore.get().orbitMode && !t.closest('[data-world-hit]')) return
       world?.pulse()
+      world?.triggerImpact(0.55)
       acoustic.impact()
       const px = Math.round((e.clientX / Math.max(1, window.innerWidth)) * 100)
       const py = Math.round((e.clientY / Math.max(1, window.innerHeight)) * 100)
-      spawnSfx('ドーン!!', 'SHOCKWAVE', 'acid', Math.min(86, Math.max(14, px)), Math.min(82, Math.max(18, py)))
-      recordInteraction()
+      recordSkyExecution(Math.min(86, Math.max(14, px)), Math.min(82, Math.max(18, py)))
     }
     const onVis = () => {
       if (!world) return
@@ -251,6 +253,9 @@ export function WorldCanvas() {
   useEffect(() => {
     worldRef.current?.setOverdrive(overdrive)
   }, [overdrive])
+  useEffect(() => {
+    worldRef.current?.setPsycho(psycho)
+  }, [psycho])
 
   return (
     <div

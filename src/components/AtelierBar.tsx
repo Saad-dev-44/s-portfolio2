@@ -277,6 +277,7 @@ export function AtelierBar() {
         </div>
       </div>
 
+      <div className="hazard-tape" aria-hidden="true" />
       <div className="atelier-bar__progress" style={{ transform: `scaleX(${progress})` }} aria-hidden="true" />
     </header>
   )

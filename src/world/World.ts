@@ -98,6 +98,27 @@ const PALETTES: Record<WorldMode, Palette> = {
   },
 }
 
+const PSYCHO_PALETTE: Palette = {
+  skyTop: C('#050102'),
+  skyMid: C('#360105'),
+  skyHor: C('#bd0b0b'),
+  sun: C('#fff2cf'),
+  cloud: C('#210205'),
+  cloudHi: C('#ff2e1a'),
+  cloudLo: C('#070001'),
+  fog: C('#3b0307'),
+  key: C('#ff3820'),
+  keyI: 2.15,
+  rim: C('#ffe14d'),
+  rimI: 1.65,
+  hemiSky: C('#ff2414'),
+  hemiGround: C('#090002'),
+  hemiI: 0.85,
+  windows: 2.5,
+  river: C('#ff1818'),
+  ink: C('#000000'),
+}
+
 interface Station {
   pos: THREE.Vector3
   look: THREE.Vector3
@@ -150,7 +171,7 @@ void main() {
 const SKY_FRAG = /* glsl */ `
 uniform vec3 uTop, uMid, uHor, uSun, uCloud, uCloudHi, uCloudLo;
 uniform vec3 uSunDir;
-uniform float uTime, uChaos, uOverdrive;
+uniform float uTime, uChaos, uOverdrive, uPsycho;
 varying vec3 vDir;
 
 float h21(vec2 p){ p = fract(p*vec2(123.34, 456.21)); p += dot(p, p+45.32); return fract(p.x*p.y); }
@@ -177,15 +198,22 @@ void main() {
   vec3 col = mix(uHor, uMid, smoothstep(0.0, 0.42, t));
   col = mix(col, uTop, smoothstep(0.42, 1.0, t));
 
-  // sun + stepped halo rings
+  // sun + stepped halo rings (morphs into Berserk Total Black Eclipse in Psycho mode!)
   float sdot = dot(d, sd);
   float halo = pow(max(sdot, 0.0), 22.0);
   halo = floor(halo * 5.0) / 5.0;
-  col = mix(col, uSun, halo * (0.5 + uOverdrive * 0.22));
+  vec3 haloCol = mix(uSun, vec3(1.0, 0.12, 0.05), uPsycho * 0.78);
+  col = mix(col, haloCol, halo * (0.5 + uOverdrive * 0.22 + uPsycho * 0.28));
   float disc = smoothstep(0.9955, 0.9962, sdot);
-  // horizontal cut lines across the lower sun (key-visual detail)
   float cut = step(0.5, fract((d.y - sd.y) * 260.0)) * step(d.y, sd.y - 0.012);
-  col = mix(col, uSun, disc * (1.0 - cut * 0.85));
+  // normal anime sun
+  vec3 normalSun = mix(col, uSun, disc * (1.0 - cut * 0.85));
+  // Berserk Total Eclipse: pitch-black void core + blazing crimson/bone-white corona ring
+  float coronaOuter = smoothstep(0.9936, 0.9955, sdot) * (1.0 - smoothstep(0.9957, 0.9965, sdot));
+  float innerVoid = smoothstep(0.9957, 0.9963, sdot);
+  vec3 eclipseCol = col + mix(vec3(1.0, 0.14, 0.04), vec3(1.0, 0.95, 0.72), coronaOuter) * coronaOuter * 2.4;
+  eclipseCol = mix(eclipseCol, vec3(0.02, 0.0, 0.01), innerVoid);
+  col = mix(normalSun, eclipseCol, uPsycho);
 
   // anime cel shooting stars / data comets in upper sky dome
   if (h > 0.03) {
@@ -194,23 +222,25 @@ void main() {
     vec2 rp = rot * sp * vec2(3.6, 9.0);
     float lane = floor(rp.y);
     float seed = h21(vec2(lane, 9.7));
-    float activeChance = mix(0.28, 0.92, uOverdrive);
+    float activeChance = mix(0.28, 0.95, max(uOverdrive, uPsycho));
     if (seed < activeChance) {
-      float spd = (1.35 + seed * 1.9) * (1.0 + uOverdrive * 1.15);
+      float spd = (1.35 + seed * 1.9) * (1.0 + max(uOverdrive, uPsycho) * 1.2);
       float cyc = fract(uTime * 0.22 * spd + seed * 13.7);
       float headX = mix(-5.0, 7.0, cyc);
       float dx = headX - rp.x;
       float dy = abs(fract(rp.y) - 0.5);
       float tail = smoothstep(2.4, 0.0, dx) * step(0.0, dx) * smoothstep(0.09, 0.015, dy);
       float head = smoothstep(0.14, 0.0, length(vec2(dx * 0.65, dy)));
-      vec3 cCol = mix(vec3(1.0, 0.96, 0.78), vec3(0.28, 0.98, 1.0), step(0.45, fract(seed * 7.3)));
+      vec3 baseC = mix(vec3(1.0, 0.96, 0.78), vec3(0.28, 0.98, 1.0), step(0.45, fract(seed * 7.3)));
+      vec3 psyC = mix(vec3(1.0, 0.16, 0.08), vec3(1.0, 0.88, 0.25), step(0.5, fract(seed * 5.1)));
+      vec3 cCol = mix(baseC, psyC, uPsycho);
       col += cCol * (tail * 0.85 + head * 1.5) * smoothstep(0.03, 0.16, h);
     }
   }
 
   // cel clouds projected on a dome
   if (h > -0.02) {
-    vec2 uv = d.xz / (h + 0.28) * 1.15 + vec2(uTime * 0.012, uTime * 0.004);
+    vec2 uv = d.xz / (h + 0.28) * 1.15 + vec2(uTime * (0.012 + uPsycho * 0.018), uTime * 0.004);
     float n = fbm(uv * 0.75);
     float mask = smoothstep(-0.02, 0.18, h) * (1.0 - smoothstep(0.5, 0.85, h));
     float body = smoothstep(0.545, 0.56, n);
@@ -222,6 +252,12 @@ void main() {
     float edge = smoothstep(0.53, 0.545, n) - smoothstep(0.545, 0.56, n);
     col = mix(col, cc, body * mask);
     col = mix(col, uCloudLo * 0.45, edge * mask * 0.85);
+  }
+
+  // Re-reinforce pitch-black Berserk Eclipse core & blazing crimson rim through clouds
+  if (uPsycho > 0.01) {
+    col += vec3(1.0, 0.12, 0.04) * coronaOuter * uPsycho * 1.35;
+    col = mix(col, vec3(0.015, 0.0, 0.008), innerVoid * uPsycho * 0.92);
   }
 
   // below the horizon → deep haze
@@ -238,7 +274,7 @@ const POST_FRAG = /* glsl */ `
 uniform sampler2D tColor;
 uniform sampler2D tDepth;
 uniform vec2 uRes;
-uniform float uNear, uFar, uInk, uTime, uChaos, uDot, uKick, uImpact, uOverdrive;
+uniform float uNear, uFar, uInk, uTime, uChaos, uDot, uKick, uImpact, uOverdrive, uPsycho;
 uniform vec3 uInkCol;
 varying vec2 vUv;
 
@@ -247,12 +283,13 @@ float D(vec2 uv){ return lin(texture2D(tDepth, uv).r); }
 
 void main(){
   vec2 uv = vUv;
-  // chaos glitch: horizontal slice tearing
+  // chaos & psycho micro-slice tearing
+  float glitchAmt = max(uChaos, uPsycho * 0.35);
   float slice = floor(uv.y * 42.0 + floor(uTime * 14.0) * 3.0);
-  float tear = (fract(sin(slice * 91.7) * 4375.5) - 0.5) * step(0.82, fract(sin(slice * 12.9 + floor(uTime * 9.0)) * 7.1));
-  uv.x += tear * 0.035 * uChaos;
+  float tear = (fract(sin(slice * 91.7) * 4375.5) - 0.5) * step(0.84, fract(sin(slice * 12.9 + floor(uTime * 9.0)) * 7.1));
+  uv.x += tear * 0.035 * glitchAmt;
 
-  vec2 px = uInk / uRes;
+  vec2 px = (uInk * (1.0 + uPsycho * 0.25)) / uRes;
   float d  = D(uv);
   float dl = D(uv - vec2(px.x, 0.0));
   float dr = D(uv + vec2(px.x, 0.0));
@@ -264,22 +301,29 @@ void main(){
   float edge = smoothstep(0.035, 0.07, grad);
   edge = max(edge, smoothstep(0.014, 0.03, lap) * (1.0 - sky));
 
-  float split = (0.0025 + uKick * 0.006 + uOverdrive * 0.0014) * (uChaos + uKick + uOverdrive * 0.65);
+  float split = (0.0025 + uKick * 0.006 + max(uOverdrive, uPsycho) * 0.0018) * (uChaos + uKick + max(uOverdrive, uPsycho) * 0.78);
   vec3 col;
   col.r = texture2D(tColor, uv + vec2(split, 0.0)).r;
   col.g = texture2D(tColor, uv).g;
   col.b = texture2D(tColor, uv - vec2(split, 0.0)).b;
 
-  // manga screentone in shadows (geometry only)
+  // manga screentone in shadows (turns arterial blood-crimson in Psycho mode!)
   float lum = sqrt(max(dot(col, vec3(0.299, 0.587, 0.114)), 0.0));
   vec2 g = gl_FragCoord.xy / uDot;
   g = mat2(0.7071, -0.7071, 0.7071, 0.7071) * g;
   float r = length(fract(g) - 0.5);
-  float rad = clamp((0.46 - lum) * 1.25, 0.0, 0.5);
+  float rad = clamp((0.46 - lum) * (1.25 + uPsycho * 0.3), 0.0, 0.5);
   float tone = 1.0 - smoothstep(rad - 0.08, rad, r);
-  col = mix(col, col * 0.32, tone * (1.0 - sky) * 0.75);
+  vec3 toneShade = mix(col * 0.32, vec3(0.45, 0.01, 0.02), uPsycho * 0.65);
+  col = mix(col, toneShade, tone * (1.0 - sky) * 0.78);
 
   col = mix(col, uInkCol, edge);
+
+  // Psycho CRT scanlines & arterial heartbeat vignette
+  if (uPsycho > 0.01) {
+    float scan = 0.94 + 0.06 * sin(gl_FragCoord.y * 1.7);
+    col *= mix(1.0, scan, uPsycho);
+  }
 
   // Studio Trigger Sakuga Impact Frame (monochrome radial speed-slash flash)
   if (uImpact > 0.01) {
@@ -289,13 +333,16 @@ void main(){
     float ray = fract(sin(floor(ang * 26.0) * 73.1) * 4375.5);
     float slash = step(0.56, ray) * smoothstep(0.14, 0.52, length(cq));
     float bw = step(0.46, lum - edge * 0.75 + slash * 0.45);
-    vec3 impactCol = mix(vec3(0.05, 0.02, 0.03), vec3(1.0, 0.96, 0.72), bw);
+    vec3 impactHi = mix(vec3(1.0, 0.96, 0.72), vec3(1.0, 0.14, 0.08), uPsycho * 0.65);
+    vec3 impactCol = mix(vec3(0.05, 0.02, 0.03), impactHi, bw);
     col = mix(col, impactCol, clamp(uImpact * 0.92, 0.0, 0.92));
   }
 
-  // vignette
+  // vignette + heartbeat pulse in Psycho mode
   vec2 q = vUv - 0.5;
-  col *= 1.0 - dot(q, q) * 0.55;
+  float beat = pow(max(0.0, sin(uTime * 3.8)), 8.0) * uPsycho;
+  col *= 1.0 - dot(q, q) * (0.55 + uPsycho * 0.32 + beat * 0.22);
+  col += vec3(0.28, 0.0, 0.01) * dot(q, q) * beat * 0.9;
 
   gl_FragColor = vec4(col, 1.0);
   #include <colorspace_fragment>
@@ -335,6 +382,8 @@ export class World {
   private chaosTarget = 0
   private overdrive = 0
   private overdriveTarget = 0
+  private psycho = 0
+  private psychoTarget = 0
   private impact = 0
   private kick = 0
   private exploded = 1
@@ -364,6 +413,7 @@ export class World {
   private trainT = 0
   private airship = new THREE.Group()
   private haloRings: THREE.Mesh[] = []
+  private monoliths: { group: THREE.Group; slitMat: THREE.MeshBasicMaterial; baseA: number; baseY: number }[] = []
   private embers!: THREE.Points
   private emberMat!: THREE.ShaderMaterial
   private debris: { mesh: THREE.Mesh; r: number; a: number; y: number; s: number }[] = []
@@ -431,6 +481,7 @@ export class World {
         uKick: { value: 0 },
         uImpact: { value: 0 },
         uOverdrive: { value: 0 },
+        uPsycho: { value: 0 },
         uInkCol: { value: this.pal.ink.clone() },
       },
       depthTest: false,
@@ -456,6 +507,7 @@ export class World {
         uTime: { value: 0 },
         uChaos: { value: 0 },
         uOverdrive: { value: 0 },
+        uPsycho: { value: 0 },
       },
     })
     this.sky = new THREE.Mesh(new THREE.SphereGeometry(500, 48, 24), this.skyMat)
@@ -495,6 +547,7 @@ export class World {
     this.buildHouses()
     this.buildRail()
     this.buildAirship()
+    this.buildMonoliths()
     this.buildDebris()
     this.buildEmbers()
     this.buildShock()
@@ -1104,6 +1157,30 @@ export class World {
     this.island.add(this.airship)
   }
 
+  private buildMonoliths() {
+    const slabMat = this.toon('#0c0b10', { flatShading: true })
+    const angles = [-0.28, 1.56, 2.52, -1.82]
+    angles.forEach((a, idx) => {
+      const grp = new THREE.Group()
+      const slab = new THREE.Mesh(new THREE.BoxGeometry(1.15, 6.2, 0.36), slabMat)
+      grp.add(slab)
+      const slitMat = new THREE.MeshBasicMaterial({ color: '#ff2414' })
+      const slit = new THREE.Mesh(new THREE.BoxGeometry(0.11, 4.4, 0.4), slitMat)
+      slit.position.y = 0.2
+      grp.add(slit)
+      const cross = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.1, 0.41), slitMat)
+      cross.position.y = 1.45
+      grp.add(cross)
+
+      const r = 13.6 + (idx % 2) * 1.3
+      const baseY = 4.2 + (idx % 2) * 1.4
+      grp.position.set(Math.cos(a) * r, baseY, Math.sin(a) * r)
+      grp.lookAt(0, baseY, 0)
+      this.island.add(grp)
+      this.monoliths.push({ group: grp, slitMat, baseA: a, baseY })
+    })
+  }
+
   private buildShock() {
     this.shock = new THREE.Mesh(
       new THREE.RingGeometry(0.92, 1, 96),
@@ -1128,6 +1205,11 @@ export class World {
   setOverdrive(on: boolean) {
     if (on !== (this.overdriveTarget > 0.5)) this.triggerImpact(1.0)
     this.overdriveTarget = on ? 1 : 0
+    if (on) this.pulse()
+  }
+  setPsycho(on: boolean) {
+    if (on !== (this.psychoTarget > 0.5)) this.triggerImpact(1.0)
+    this.psychoTarget = on ? 1 : 0
     if (on) this.pulse()
   }
   setOrbitMode(on: boolean) {
@@ -1247,15 +1329,19 @@ export class World {
     const t = this.time
     const k = 1 - Math.exp(-dt * 3.6)
 
-    // palette, overdrive, sakuga impact & chaos easing
+    // palette, overdrive, psycho, sakuga impact & chaos easing
     this.chaos += (this.chaosTarget - this.chaos) * (1 - Math.exp(-dt * 2.5))
     this.overdrive += (this.overdriveTarget - this.overdrive) * (1 - Math.exp(-dt * 3.0))
+    this.psycho += (this.psychoTarget - this.psycho) * (1 - Math.exp(-dt * 2.8))
     this.impact *= Math.exp(-dt * 11.5)
     if (this.impact < 0.005) this.impact = 0
     this.kick *= Math.exp(-dt * 4)
     this.exploded += (this.explodedTarget - this.exploded) * (1 - Math.exp(-dt * 3))
-    const target = this.chaos > 0.02 ? lerpPalette(this.palTarget, PALETTES.blood, this.chaos) : this.palTarget
-    stepPalette(this.pal, target, 1 - Math.exp(-dt * 2.2))
+    let target = this.chaos > 0.02 ? lerpPalette(this.palTarget, PALETTES.blood, this.chaos) : this.palTarget
+    if (this.psycho > 0.01) {
+      target = lerpPalette(target, PSYCHO_PALETTE, this.psycho)
+    }
+    stepPalette(this.pal, target, 1 - Math.exp(-dt * 2.4))
     this.applyPalette()
 
     this.pointerS.lerp(this.pointer, 1 - Math.exp(-dt * 4))
@@ -1292,7 +1378,7 @@ export class World {
     this.camPos.lerp(pos, k)
     this.camLook.lerp(look, k)
     this.camShift += (shift - this.camShift) * k
-    const shake = this.chaos * 0.06 + this.kick * 0.25 + this.impact * 0.18
+    const shake = this.chaos * 0.06 + this.kick * 0.25 + this.impact * 0.18 + this.psycho * 0.014
     this.camera.position.copy(this.camPos)
     this.camera.position.x += (Math.random() - 0.5) * shake
     this.camera.position.y += (Math.random() - 0.5) * shake
@@ -1322,22 +1408,35 @@ export class World {
       m.rotation.z = c * Math.sin(t * 5 + i) * 0.08
     }
 
-    const gap = 0.5 + this.exploded * 0.55 + this.overdrive * 0.22
+    const boost = Math.max(this.overdrive, this.psycho)
+    const gap = 0.5 + this.exploded * 0.55 + boost * 0.26
     this.stackSlabs.forEach((m, i) => {
       m.position.y = i * gap + Math.sin(t * 1.4 + i * 0.9) * 0.05
       m.rotation.y =
-        t * (0.18 + i * 0.05) * (1 + this.overdrive * 1.3) * (i % 2 ? -1 : 1) +
+        t * (0.18 + i * 0.05) * (1 + boost * 1.4) * (i % 2 ? -1 : 1) +
         this.chaos * Math.sin(t * 13 + i) * 0.3
     })
     this.stackGroup.position.y = 2.6 + Math.sin(t * 0.9) * 0.15
 
     this.haloRings.forEach((ring, i) => {
-      ring.rotation.z = t * (0.45 + this.overdrive * 1.4) * (i === 0 ? 1 : -1)
-      const sRing = 1 + this.overdrive * 0.28 + Math.sin(t * 2.4 + i) * 0.04
+      ring.rotation.z = t * (0.45 + boost * 1.5) * (i === 0 ? 1 : -1)
+      const sRing = 1 + boost * 0.32 + Math.sin(t * 2.4 + i) * 0.04
       ring.scale.setScalar(sRing)
     })
 
-    const shipAng = t * (0.14 + this.overdrive * 0.18)
+    // SEELE floating obsidian monoliths
+    this.monoliths.forEach((mn, idx) => {
+      const ang = mn.baseA + t * (0.025 + this.psycho * 0.055)
+      const rad = 13.8 - this.psycho * 1.4 + (idx % 2) * 1.1
+      const py = mn.baseY + this.psycho * 1.6 + Math.sin(t * 0.9 + idx * 1.7) * 0.42
+      mn.group.position.set(Math.cos(ang) * rad, py, Math.sin(ang) * rad)
+      mn.group.lookAt(0, py - this.psycho * 1.2, 0)
+      const scaleM = 0.72 + this.psycho * 0.42
+      mn.group.scale.setScalar(scaleM)
+      mn.slitMat.color.set(this.psycho > 0.35 ? '#ff1e0e' : '#ffe14d')
+    })
+
+    const shipAng = t * (0.14 + boost * 0.18)
     const shipR = 9.4
     this.airship.position.set(
       2 + Math.cos(shipAng) * shipR,
@@ -1346,15 +1445,16 @@ export class World {
     )
     this.airship.rotation.y = -shipAng - Math.PI / 2
 
-    this.coin.parent!.rotation.y = t * (1.3 + this.overdrive * 1.4)
+    this.coin.parent!.rotation.y = t * (1.3 + boost * 1.4)
     this.coin.parent!.position.y = 3.3 + Math.sin(t * 2) * 0.12
 
     const flicker = this.chaos > 0.3 ? (Math.random() > 0.15 ? 1 : 0.1) : 1
-    this.beamPivot.rotation.y = t * (0.55 + this.overdrive * 0.85)
-    this.beamMat.uniforms.uI.value = (this.mode === 'night' ? 0.55 : 0.3 + this.overdrive * 0.25) * flicker
+    this.beamPivot.rotation.y = t * (0.55 + boost * 0.9)
+    ;(this.beamMat.uniforms.uCol.value as THREE.Color).set(this.psycho > 0.4 ? '#ff2212' : '#ffe7a0')
+    this.beamMat.uniforms.uI.value = (this.mode === 'night' || this.psycho > 0.4 ? 0.58 : 0.3 + boost * 0.25) * flicker
     this.lampMat.color.setScalar(flicker > 0.5 ? 1 : 0.2)
 
-    this.trainT = (this.trainT + dt * (0.035 + this.chaos * 0.08 + this.overdrive * 0.065)) % 1
+    this.trainT = (this.trainT + dt * (0.035 + this.chaos * 0.08 + boost * 0.07)) % 1
     this.trainCars.forEach((car, i) => {
       const u = (this.trainT - i * 0.016 + 1) % 1
       const p = this.rail.getPointAt(u)
@@ -1366,7 +1466,7 @@ export class World {
     })
 
     for (const d of this.debris) {
-      d.a += dt * d.s * (1 + this.overdrive * 1.2)
+      d.a += dt * d.s * (1 + boost * 1.2)
       d.mesh.position.set(Math.cos(d.a) * d.r, d.y + Math.sin(t * 0.8 + d.r) * 0.4, Math.sin(d.a) * d.r)
       d.mesh.rotation.y += dt * 0.2
     }
@@ -1379,19 +1479,21 @@ export class World {
     }
 
     for (const m of this.riverMats) {
-      m.uniforms.uTime.value = t * (1 + this.overdrive * 0.7)
-      m.uniforms.uChaos.value = this.chaos
+      m.uniforms.uTime.value = t * (1 + boost * 0.7)
+      m.uniforms.uChaos.value = Math.max(this.chaos, this.psycho * 0.45)
     }
-    this.emberMat.uniforms.uTime.value = t * (1 + this.overdrive * 0.8)
-    this.emberMat.uniforms.uChaos.value = Math.max(this.chaos, this.overdrive * 0.65)
+    this.emberMat.uniforms.uTime.value = t * (1 + boost * 0.8)
+    this.emberMat.uniforms.uChaos.value = Math.max(this.chaos, boost * 0.75)
     this.skyMat.uniforms.uTime.value = t
     this.skyMat.uniforms.uChaos.value = this.chaos
     this.skyMat.uniforms.uOverdrive.value = this.overdrive
+    this.skyMat.uniforms.uPsycho.value = this.psycho
     this.postMat.uniforms.uTime.value = t
     this.postMat.uniforms.uChaos.value = this.chaos
     this.postMat.uniforms.uKick.value = this.kick
     this.postMat.uniforms.uImpact.value = this.impact
     this.postMat.uniforms.uOverdrive.value = this.overdrive
+    this.postMat.uniforms.uPsycho.value = this.psycho
 
     // render: scene → RT → ink/screentone composite
     this.renderer.setRenderTarget(this.rt)

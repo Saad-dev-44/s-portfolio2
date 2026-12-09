@@ -9,6 +9,7 @@ import {
   setHeroChaos,
   toggleOrbitMode,
   toggleOverdrive,
+  togglePsycho,
   toggleSalesXray,
   useStore,
 } from '../core/state'
@@ -31,6 +32,7 @@ export function CommandPalette() {
   const heroChaos = useStore(appStore, (s) => s.heroChaos)
   const orbitMode = useStore(appStore, (s) => s.orbitMode)
   const overdrive = useStore(appStore, (s) => s.overdrive)
+  const psycho = useStore(appStore, (s) => s.psycho)
 
   const [query, setQuery] = useState('')
   const [idx, setIdx] = useState(0)
@@ -43,6 +45,16 @@ export function CommandPalette() {
 
   const items: CmdItem[] = useMemo(
     () => [
+      {
+        id: 'toggle-psycho',
+        group: '3D Island Director',
+        label: `${psycho ? 'Seal' : 'Unleash'} ☠ Total Eclipse Psycho Mode (Black Sun · 4 SEELE Monoliths · Zero Mercy)`,
+        hint: 'Key: P',
+        action: () => {
+          acoustic.psycho()
+          togglePsycho()
+        },
+      },
       {
         id: 'toggle-orbit',
         group: '3D Island Director',
@@ -210,7 +222,7 @@ export function CommandPalette() {
         },
       },
     ],
-    [finish, sound, inspector, salesXray, heroChaos, orbitMode, overdrive],
+    [finish, sound, inspector, salesXray, heroChaos, orbitMode, overdrive, psycho],
   )
 
   const filtered = useMemo(() => {

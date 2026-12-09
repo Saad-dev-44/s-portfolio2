@@ -1082,8 +1082,8 @@ em {
 
 .stamp {
   position: absolute;
-  left: 440px;
-  top: 205px;
+  left: 432px;
+  top: 158px;
   padding: 8px 14px;
   border: 4px double var(--blood);
   color: var(--blood);
@@ -2339,5 +2339,268 @@ body.is-orbit-mode .director-dock {
   }
   .manga-sfx {
     animation-duration: 0.25s !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+ *  FINAL PSYCHOPATH CUT — HAZARD STRIP, REDACTED CIA BLOCKS, SNIPER RETICLE
+ *  & TOTAL BLACK ECLIPSE OVERRIDES
+ * ═══════════════════════════════════════════════════════════════════════════ */
+
+/* 1. Evangelion Diagonal Hazard Caution Strip on Header */
+.hazard-tape {
+  height: 5px;
+  width: 100%;
+  border-top: 1.5px solid #000;
+  background: repeating-linear-gradient(
+    -45deg,
+    #110c0d 0 9px,
+    var(--acid) 9px 18px
+  );
+}
+
+html[data-psycho] .hazard-tape {
+  background: repeating-linear-gradient(
+    -45deg,
+    #050102 0 9px,
+    var(--blood) 9px 18px
+  );
+  animation: hazardScroll 0.8s linear infinite;
+  background-size: 25.45px 25.45px;
+}
+
+@keyframes hazardScroll {
+  to {
+    background-position: 25.45px 0;
+  }
+}
+
+/* 2. Redacted Classified Excuses & Masking-Tape Evidence Sticker */
+.redacted {
+  position: relative;
+  display: inline-block;
+  text-decoration: none;
+  background: #120c0d;
+  color: transparent;
+  padding: 0 5px;
+  border-radius: 0;
+  user-select: none;
+  cursor: crosshair;
+  transition: color 0.16s ease, background-color 0.16s ease;
+}
+
+.redacted:hover {
+  color: var(--blood);
+  background: rgba(18, 12, 13, 0.14);
+  text-decoration: line-through;
+}
+
+.sticker--tape {
+  left: 454px;
+  top: 76px;
+  padding: 5px 12px;
+  background: var(--acid);
+  color: #000;
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  transform: rotate(4.5deg);
+  clip-path: polygon(2% 0, 99% 5%, 97% 100%, 0 95%);
+}
+
+.scribble--die em {
+  font-family: var(--font-editorial);
+  color: var(--acid);
+  font-size: 0.84em;
+}
+
+/* 3. [ ☠ PSYCHO P ] Button & Total Eclipse Berserk UI Overrides */
+.director-btn--psycho {
+  border-color: var(--blood);
+  color: #fff;
+  background: rgba(24, 6, 8, 0.96);
+  box-shadow: 4px 4px 0 var(--blood);
+}
+
+.director-btn--psycho:hover,
+.director-btn.is-active.is-psycho {
+  background: var(--blood);
+  color: var(--acid);
+  border-color: #000;
+  box-shadow: 5px 5px 0 var(--acid);
+}
+
+html[data-psycho] .atelier-bar {
+  background: #0d0708;
+  border-bottom-color: var(--blood);
+  --ink: #f6efe2;
+  --ink-2: #d3c2b8;
+  --surface-1: #160a0c;
+  color: #f6efe2;
+}
+
+html[data-psycho] .dock-nav__link {
+  color: #f6efe2;
+}
+
+html[data-psycho] .dock-nav__link:hover,
+html[data-psycho] .dock-nav__link.is-active {
+  background: var(--blood);
+  color: #fff;
+  border-color: #000;
+}
+
+html[data-psycho] .finish-picker,
+html[data-psycho] .icon-pill,
+html[data-psycho] .cmd-trigger {
+  border-color: rgba(246, 239, 226, 0.65);
+  color: #f6efe2;
+}
+
+html[data-psycho] .hero__saad {
+  color: #fff;
+  text-shadow:
+    -5px -2px 0 var(--acid),
+    8px 8px 0 var(--blood),
+    12px 12px 0 #000;
+  animation-duration: 1.4s;
+}
+
+html[data-psycho] .stamp--approved {
+  background: var(--blood);
+  color: var(--acid);
+  border-color: #000;
+  box-shadow: 6px 6px 0 #000;
+}
+
+/* 4. 60fps Mecha Sniper Target-Lock Reticle */
+.psycho-reticle {
+  display: none;
+}
+
+@media (pointer: fine) and (min-width: 900px) {
+  .psycho-reticle {
+    display: block;
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 34px;
+    height: 34px;
+    margin-left: -17px;
+    margin-top: -17px;
+    z-index: 240;
+    pointer-events: none;
+    will-change: transform;
+    transform: translate3d(-200px, -200px, 0);
+    transition:
+      width 0.14s ease,
+      height 0.14s ease,
+      margin 0.14s ease;
+  }
+
+  .psycho-reticle.is-locked {
+    width: 24px;
+    height: 24px;
+    margin-left: -12px;
+    margin-top: -12px;
+  }
+
+  .psycho-reticle.is-firing {
+    width: 44px;
+    height: 44px;
+    margin-left: -22px;
+    margin-top: -22px;
+  }
+
+  .psycho-reticle__c {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-color: var(--acid);
+    border-style: solid;
+    filter: drop-shadow(1px 1px 0 #000);
+    transition: border-color 0.12s ease;
+  }
+
+  .psycho-reticle.is-locked .psycho-reticle__c,
+  .psycho-reticle.is-psycho .psycho-reticle__c {
+    border-color: var(--blood);
+  }
+
+  .psycho-reticle__c--tl {
+    top: 0;
+    left: 0;
+    border-width: 2px 0 0 2px;
+  }
+  .psycho-reticle__c--tr {
+    top: 0;
+    right: 0;
+    border-width: 2px 2px 0 0;
+  }
+  .psycho-reticle__c--bl {
+    bottom: 0;
+    left: 0;
+    border-width: 0 0 2px 2px;
+  }
+  .psycho-reticle__c--br {
+    bottom: 0;
+    right: 0;
+    border-width: 0 2px 2px 0;
+  }
+
+  .psycho-reticle__dot {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 3px;
+    height: 3px;
+    translate: -50% -50%;
+    background: var(--blood);
+  }
+
+  .psycho-reticle__tag {
+    position: absolute;
+    left: calc(100% + 6px);
+    top: -4px;
+    padding: 1px 4px;
+    background: rgba(18, 12, 13, 0.86);
+    color: var(--acid);
+    border: 1px solid #000;
+    font-family: var(--font-mono);
+    font-size: 8.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+
+  .psycho-reticle.is-locked .psycho-reticle__tag {
+    background: var(--blood);
+    color: #fff;
+  }
+
+  .psycho-reticle__kills {
+    position: absolute;
+    left: calc(100% + 6px);
+    top: 13px;
+    padding: 0 4px;
+    background: var(--acid);
+    color: #000;
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 1.15;
+  }
+}
+
+@media (max-width: 1100px) {
+  .sticker--tape {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-psycho] .hazard-tape {
+    animation: none !important;
   }
 }

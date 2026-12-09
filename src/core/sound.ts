@@ -126,4 +126,23 @@ export const acoustic = {
     osc.start(now)
     osc.stop(now + 0.24)
   },
+
+  /** Berserk / Evangelion distorted sub-horn + tritone metallic slash */
+  psycho() {
+    const c = getCtx()
+    if (!c) return
+    const now = c.currentTime
+    ;[110, 155.56, 220].forEach((freq, i) => {
+      const osc = c.createOscillator()
+      const gain = c.createGain()
+      osc.type = i === 0 ? 'sawtooth' : 'square'
+      osc.frequency.setValueAtTime(freq * 1.18, now)
+      osc.frequency.exponentialRampToValueAtTime(freq * 0.5, now + 0.34)
+      gain.gain.setValueAtTime(i === 0 ? 0.055 : 0.018, now)
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.36)
+      osc.connect(gain).connect(c.destination)
+      osc.start(now)
+      osc.stop(now + 0.37)
+    })
+  },
 }

@@ -1,19 +1,28 @@
 import { HERO_PILLARS, HERO_REALITY_COMPARISON, SAAD } from '../data/portfolio'
-import { appStore, recordInteraction, sayWhisper, scrollToSection, setHeroChaos, toggleSalesXray, useStore } from '../core/state'
+import {
+  appStore,
+  recordInteraction,
+  sayWhisper,
+  scrollToSection,
+  setHeroChaos,
+  toggleSalesXray,
+  useStore,
+} from '../core/state'
 import { acoustic } from '../core/sound'
 import { TiltCard } from '../components/TiltCard'
 import { SalesPin } from '../components/SalesPin'
 
 const PILLAR_QUIPS = [
-  'Distributed systems: the part of me that stays calm when Hacker News shows up uninvited.',
-  'Product craft: interfaces that feel expensive, so your pricing page stops apologising.',
-  'Revenue engineering: I wire positioning and telemetry straight into checkout. Feelings optional.',
+  'Distributed systems: the part of me that yawns when Hacker News DDoSes your front door.',
+  'Product craft: interfaces so ruthless your pricing page never has to apologise again.',
+  'Revenue engineering: I wire positioning and telemetry straight into Stripe. Feelings optional.',
 ]
 
 export function HeroSection() {
   const activePillar = useStore(appStore, (s) => s.heroPillar)
   const heroChaos = useStore(appStore, (s) => s.heroChaos)
   const salesXray = useStore(appStore, (s) => s.salesXray)
+  const psycho = useStore(appStore, (s) => s.psycho)
 
   const selectPillar = (id: 0 | 1 | 2, click = false) => {
     if (appStore.get().heroPillar === id && !click) return
@@ -28,18 +37,23 @@ export function HeroSection() {
   const reality = heroChaos ? HERO_REALITY_COMPARISON.chaos : HERO_REALITY_COMPARISON.unified
 
   return (
-    <section id="hero" className={`hero ${heroChaos ? 'is-chaos' : ''}`} data-section="hero" data-world-hit>
+    <section
+      id="hero"
+      className={`hero ${heroChaos ? 'is-chaos' : ''} ${psycho ? 'is-psycho' : ''}`}
+      data-section="hero"
+      data-world-hit
+    >
       <div className="hero__vertical" aria-hidden="true">
-        システム設計者 ・ 収益エンジニア ・ カサブランカ
+        狂気の設計者 ・ 二十八ミリ秒 ・ 容赦なし
       </div>
 
       <div className="container hero__grid">
         <div className="hero__copy">
           <p className="hero__kicker">
             <span className="ep-tag">EP.01</span>
-            <span>The Architect</span>
+            <span>CASE #SB-44</span>
             <span className="hero__kicker-dim">
-              {SAAD.location} · 33.57°N · {SAAD.availability}
+              {SAAD.countryCode} · 33.57°N · {SAAD.availability} (RATES RISE NEXT)
             </span>
           </p>
 
@@ -51,19 +65,20 @@ export function HeroSection() {
               <span className="hero__bhalil">BHALIL</span>
               <span className="hero__role">
                 Systems Architect
-                <br />& Revenue Engineer
+                <br />& Revenue Psychopath
               </span>
             </span>
           </h1>
 
           <div className="hero__tapes">
-            <span className="tape tape--ink">Systems that survive.</span>
-            <span className="tape tape--red">Interfaces that close.</span>
+            <span className="tape tape--ink">Systems that refuse to die.</span>
+            <span className="tape tape--red">Interfaces that force the close.</span>
           </div>
 
           <p className="hero__lead">
-            Most companies hire a backend architect who ignores users, a design studio that fears math, and a growth
-            agency that ships 60-slide excuses. I am all three in one body. <strong>I sleep fine. My p99 is 28ms.</strong>
+            Most founders hire a backend engineer who hates users, a studio terrified of math, and an agency that bills
+            $40k for a <del className="redacted">6-week discovery deck</del>. I am all three inside one skull.{' '}
+            <strong>Zero standups. 28ms p99. Pure Stripe violence.</strong>
           </p>
 
           <div className="hero__ctas">
@@ -89,7 +104,7 @@ export function HeroSection() {
                 scrollToSection('simulator')
               }}
             >
-              Enter the system <span aria-hidden="true">↓</span>
+              Audit your leak <span aria-hidden="true">↓</span>
             </a>
             <button
               type="button"
@@ -100,13 +115,13 @@ export function HeroSection() {
                 toggleSalesXray()
               }}
             >
-              {salesXray ? 'Hide the X-Ray' : 'Why this page converts'} <kbd>S</kbd>
+              {salesXray ? 'Hide X-Ray' : 'Why this converts'} <kbd>S</kbd>
             </button>
           </div>
 
           <div className={`reality ${heroChaos ? 'is-chaos' : ''}`}>
             <div className="reality__bar">
-              <span className="reality__kicker">Pick your reality</span>
+              <span className="reality__kicker">Choose your Friday 5PM</span>
               <div className="reality__switch" role="group" aria-label="Compare execution reality">
                 <button
                   type="button"
@@ -117,14 +132,14 @@ export function HeroSection() {
                     setHeroChaos(false)
                   }}
                 >
-                  ✦ Saad
+                  ✦ Saad · 1 Skull
                 </button>
                 <button
                   type="button"
                   id="reality-chaos-btn"
                   className={heroChaos ? 'is-active is-danger' : ''}
                   onClick={() => {
-                    acoustic.tap(0.76)
+                    acoustic.psycho()
                     setHeroChaos(true)
                   }}
                 >
@@ -141,23 +156,28 @@ export function HeroSection() {
                 </div>
               ))}
             </div>
-            <p className="reality__hint">{heroChaos ? '↑ look at the island. that is your Friday.' : '↑ flip it. watch the island.'}</p>
+            <p className="reality__hint">
+              {heroChaos
+                ? '↑ look at the island burning. that is your current Slack channel.'
+                : '↑ flip to "3 Freelancers" — or press P for Total Eclipse.'}
+            </p>
           </div>
         </div>
 
         <div className="hero__stickers" aria-hidden="true">
           <span className="stamp stamp--approved">
-            Approved
+            Certified Psychopath
             <br />
-            for production
+            Prod Approved
           </span>
+          <span className="sticker sticker--tape">AGENCIES HATE THIS TAB</span>
           <span className="sticker sticker--metric">
             p99 <b>28ms</b>
           </span>
           <span className="scribble scribble--die">
-            this stack
+            this stack won’t die
             <br />
-            won’t die
+            <em>(yours might)</em>
             <svg viewBox="0 0 120 80" className="scribble__arrow">
               <path d="M8 10 C 40 6, 80 20, 100 62" />
               <path d="M86 56 L 101 64 L 104 47" />
@@ -165,9 +185,9 @@ export function HeroSection() {
           </span>
           <span className="sticker sticker--barcode">
             <i />
-            SB-2026-0001
+            KILL-044-CASA
           </span>
-          <span className="scribble scribble--click">click the sky ✸</span>
+          <span className="scribble scribble--click">smash the sky ✸</span>
         </div>
       </div>
 
@@ -200,9 +220,9 @@ export function HeroSection() {
       </div>
 
       <div className="hero__cue" aria-hidden="true">
-        <span>scroll</span>
+        <span>descend</span>
         <i />
-        <span>次へ</span>
+        <span>処刑へ</span>
       </div>
     </section>
   )

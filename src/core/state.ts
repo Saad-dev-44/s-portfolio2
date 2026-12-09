@@ -70,6 +70,8 @@ export interface AppState {
   orbitMode: boolean
   orbitDistrict: DistrictId
   overdrive: boolean
+  psycho: boolean
+  killCount: number
   activeSection: string
   heroPillar: 0 | 1 | 2
   activeLab: LabId
@@ -90,8 +92,8 @@ export interface AppState {
 
 const INITIAL_WHISPER: WhisperNote = {
   id: 0,
-  tag: 'NARRATOR',
-  text: 'Welcome to the island. Press O to orbit the 3D city freely, X for Sakuga Overdrive, or flip “3 Freelancers & A Prayer”.',
+  tag: 'PSYCHO LIVE',
+  text: 'Press P to trigger Total Eclipse Psycho Mode, O to hijack the 3D camera, or flip “3 Freelancers & A Prayer” to watch your Friday burn.',
 }
 
 export const appStore = createStore<AppState>({
@@ -105,6 +107,8 @@ export const appStore = createStore<AppState>({
   orbitMode: false,
   orbitDistrict: 'minaret',
   overdrive: false,
+  psycho: false,
+  killCount: 0,
   activeSection: 'hero',
   heroPillar: 0,
   activeLab: 'stream',
@@ -145,6 +149,26 @@ export function spawnSfx(
   }, 780)
 }
 
+const EXECUTION_COMBOS: [string, string, 'blood' | 'acid' | 'cyan'][] = [
+  ['処刑!!', 'BLOAT EXECUTED', 'blood'],
+  ['無慈悲!!', 'ZERO MERCY · 28MS', 'acid'],
+  ['暴走!!', 'BERSERK THROUGHPUT', 'blood'],
+  ['完殺!!', 'AGENCY ANNIHILATED', 'cyan'],
+  ['神速!!', 'GODSPEED P99', 'acid'],
+]
+
+export function recordSkyExecution(px: number, py: number) {
+  const nextKill = appStore.get().killCount + 1
+  appStore.set((s) => ({ killCount: nextKill, interactions: s.interactions + 1 }))
+  const [jp, en, tone] = EXECUTION_COMBOS[(nextKill - 1) % EXECUTION_COMBOS.length]
+  spawnSfx(jp, `${en} ×${nextKill}`, tone, px, py)
+  if (nextKill === 3) {
+    sayWhisper('BLOODLUST ×3', 'Three shockwaves deep. You like breaking things too — we are going to get along dangerously well.')
+  } else if (nextKill === 7) {
+    sayWhisper('RAMPAGE ×7', 'Seven hits. Press P already — let me show you what Total Eclipse Psycho Mode looks like.')
+  }
+}
+
 export function notify(text: string, ms = 2900) {
   const id = ++toastSeq
   appStore.set({ toast: { id, text } })
@@ -157,6 +181,25 @@ export function notify(text: string, ms = 2900) {
 export function sayWhisper(tag: string, text: string) {
   const id = ++whisperSeq
   appStore.set({ whisper: { id, tag, text } })
+}
+
+export function togglePsycho(force?: boolean) {
+  const next = typeof force === 'boolean' ? force : !appStore.get().psycho
+  appStore.set((s) => ({ psycho: next, interactions: s.interactions + 1 }))
+  document.documentElement.toggleAttribute('data-psycho', next)
+  if (next) {
+    spawnSfx('狂気解放!!', 'TOTAL ECLIPSE // PSYCHO', 'blood', 50, 30)
+    notify('☠ PSYCHO ECLIPSE UNLEASHED — Black Sun · SEELE Monoliths · Zero Mercy')
+    sayWhisper(
+      '☠ PSYCHO 1000%',
+      'Polite portfolio mask off. Look at the sun: Total Eclipse. Four SEELE monoliths armed. I build category-killing weapons, not brochures.',
+    )
+  } else {
+    spawnSfx('封印', 'CIVILIAN MASK ON', 'acid', 50, 30)
+    notify('Civilian disguise restored (mostly)')
+    sayWhisper('MASK BACK ON', 'Back to boardroom-safe sunset — though we both know what’s hiding underneath now.')
+  }
+  return next
 }
 
 export function toggleOrbitMode(force?: boolean) {

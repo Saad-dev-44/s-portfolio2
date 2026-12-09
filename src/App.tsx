@@ -1,5 +1,15 @@
 import { useEffect } from 'react'
-import { appStore, notify, sayWhisper, setFinish, toggleOrbitMode, toggleOverdrive, toggleSalesXray } from './core/state'
+import {
+  appStore,
+  notify,
+  sayWhisper,
+  setFinish,
+  spawnSfx,
+  toggleOrbitMode,
+  toggleOverdrive,
+  togglePsycho,
+  toggleSalesXray,
+} from './core/state'
 import { acoustic } from './core/sound'
 import { AtelierBar } from './components/AtelierBar'
 import { WorldCanvas } from './world/WorldCanvas'
@@ -8,6 +18,7 @@ import { InspectorOverlay } from './components/InspectorOverlay'
 import { ToastCapsule } from './components/ToastCapsule'
 import { MangaSfx } from './components/MangaSfx'
 import { DirectorHud } from './components/DirectorHud'
+import { PsychoReticle } from './components/PsychoReticle'
 import { HeroSection } from './sections/HeroSection'
 import { TwinSimulator } from './sections/TwinSimulator'
 import { InteractiveLabs } from './sections/InteractiveLabs'
@@ -20,6 +31,7 @@ export default function App() {
   useEffect(() => {
     document.documentElement.setAttribute('data-finish', appStore.get().finish)
     const params = new URLSearchParams(window.location.search)
+    if (params.get('psycho') === '1') togglePsycho(true)
     if (params.get('overdrive') === '1') toggleOverdrive()
     if (params.get('orbit') === '1') toggleOrbitMode(true)
     const hash = window.location.hash.replace(/^#/, '')
@@ -85,15 +97,60 @@ export default function App() {
     return () => io.disconnect()
   }, [])
 
-  // Privacy-first local session telemetry timer & scroll depth
+  // Privacy-first local session telemetry + Psychological Mind-Reader Stalker Engine
   useEffect(() => {
+    let idleTicks = 0
+    const idleRoasted = new Set<string>()
+    let leftTabCount = 0
+
+    const idleTaunts: Record<string, string> = {
+      hero: 'Stopped moving? Calculating how much your last agency billed you for a 400ms template?',
+      simulator: 'Staring at the leak math? Every 10 seconds you hesitate, another slow checkout bounces.',
+      suites: 'Don’t be shy — click an API pod to assassinate it. My systems enjoy the abuse.',
+      architecture: 'Reading the ADRs closely? Good. Notice there are zero microservice ego-projects in here.',
+      commissions: 'Doing the math on my fee? Your unoptimized funnel leaked more than that since Monday.',
+      concierge: 'Cursor hovering over the Deal Room? Three clicks, 30 seconds, zero SDR qualification circus.',
+    }
+
+    const resetIdle = () => {
+      idleTicks = 0
+    }
+
     const timer = window.setInterval(() => {
       if (!document.hidden) {
         appStore.set((s) => ({ elapsedSec: s.elapsedSec + 1 }))
+        idleTicks++
+        const sec = appStore.get().activeSection
+        if (idleTicks === 13 && !idleRoasted.has(sec) && idleTaunts[sec]) {
+          idleRoasted.add(sec)
+          sayWhisper('MIND READER', idleTaunts[sec])
+        }
       }
     }, 1000)
 
+    const onVisChange = () => {
+      if (!document.hidden) {
+        leftTabCount++
+        spawnSfx('監視!!', 'CAUGHT YOU', 'blood', 76, 22)
+        sayWhisper(
+          'TAB RETURN',
+          leftTabCount === 1
+            ? 'Welcome back. Checked your own site’s Lighthouse score, or comparing me to a 12-person agency?'
+            : 'Back again. Close the other tabs — none of them can ship a 28ms stack + conversion engine solo.',
+        )
+      }
+    }
+
+    const onCopy = () => {
+      spawnSfx('盗聴!!', 'COPIED TO SLACK', 'acid', 68, 24)
+      sayWhisper(
+        'CLIPBOARD',
+        'Pasting me into founder Slack? Tell your co-founder p99 is 28ms and I don’t do daily standups.',
+      )
+    }
+
     const onScroll = () => {
+      idleTicks = 0
       const max = document.documentElement.scrollHeight - window.innerHeight
       if (max <= 0) return
       const pct = Math.min(100, Math.round((window.scrollY / max) * 100))
@@ -101,14 +158,23 @@ export default function App() {
         appStore.set({ maxScrollPct: pct })
       }
     }
+
     window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('pointermove', resetIdle, { passive: true })
+    window.addEventListener('keydown', resetIdle, { passive: true })
+    document.addEventListener('visibilitychange', onVisChange)
+    document.addEventListener('copy', onCopy)
     return () => {
       clearInterval(timer)
       window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('pointermove', resetIdle)
+      window.removeEventListener('keydown', resetIdle)
+      document.removeEventListener('visibilitychange', onVisChange)
+      document.removeEventListener('copy', onCopy)
     }
   }, [])
 
-  // Global keyboard shortcuts (⌘K, /, S for Sales X-Ray, I for Calipers, 1-3 finishes)
+  // Global keyboard shortcuts (⌘K, /, P for Psycho Eclipse, O for Orbit, X for Sakuga, S for Sales X-Ray, I for Calipers, 1-3 skies)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null
@@ -133,6 +199,9 @@ export default function App() {
       if (e.key === '/') {
         e.preventDefault()
         appStore.set({ paletteOpen: true })
+      } else if (e.key === 'p' || e.key === 'P') {
+        acoustic.psycho()
+        togglePsycho()
       } else if (e.key === 'o' || e.key === 'O') {
         acoustic.impact()
         toggleOrbitMode()
@@ -182,6 +251,7 @@ export default function App() {
         <FooterSection />
       </div>
       <DirectorHud />
+      <PsychoReticle />
       <MangaSfx />
       <CommandPalette />
       <InspectorOverlay />

@@ -8,6 +8,7 @@ import {
   setFinish,
   toggleOrbitMode,
   toggleOverdrive,
+  togglePsycho,
   toggleSalesXray,
   useStore,
 } from '../core/state'
@@ -132,6 +133,9 @@ export function FooterSection() {
 
           <div className="footer-col">
             <span className="footer-col__title">Power Shortcuts</span>
+            <button type="button" onClick={() => togglePsycho()}>
+              <kbd>P</kbd> ☠ Total Eclipse Psycho
+            </button>
             <button type="button" onClick={() => toggleOrbitMode()}>
               <kbd>O</kbd> 3D Island Free-Orbit
             </button>
