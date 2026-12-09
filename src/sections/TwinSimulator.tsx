@@ -192,12 +192,12 @@ export function TwinSimulator() {
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
         ctx.clearRect(0, 0, w, h)
 
-        const { finish: fin, metrics: m, viralSpike: spike } = simRef.current
-        const isLight = fin === 'titanium'
-        const accent = fin === 'neon' ? '#c8ff2e' : fin === 'titanium' ? '#d94426' : '#e5c07b'
-        const inkDim = isLight ? 'rgba(18, 19, 22, 0.14)' : 'rgba(244, 242, 237, 0.11)'
-        const labelCol = isLight ? 'rgba(18, 19, 22, 0.52)' : 'rgba(244, 242, 237, 0.44)'
-        const badCol = isLight ? '#c81e1e' : '#ef5350'
+        const { metrics: m, viralSpike: spike } = simRef.current
+        const isLight = false
+        const accent = '#2de2e6'
+        const inkDim = 'rgba(244, 238, 226, 0.12)'
+        const labelCol = 'rgba(244, 238, 226, 0.5)'
+        const badCol = '#ff3b1f'
 
         // 3D Isometric Perspective Conduit Rings at 4 architectural gates
         const gates = [
@@ -333,9 +333,9 @@ export function TwinSimulator() {
   return (
     <section id="simulator" className="section" data-section="simulator">
       <div className="container">
-        <div className="section-header reveal">
+        <div className="section-header reveal" data-ep="02" data-jp="漏れ" data-world-hit>
           <div>
-            <p className="eyebrow">01 · The Revenue × Architecture Twin Engine</p>
+            <p className="eyebrow">EP.02 — The Leak · Revenue × Architecture Twin Engine</p>
             <h2 className="section-title">
               Every 100ms of lag is a <em>silent tax on Stripe.</em>
             </h2>

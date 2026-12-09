@@ -1523,9 +1523,9 @@ export function InteractiveLabs() {
   return (
     <section id="suites" className="section" data-section="suites">
       <div className="container">
-        <div className="section-header reveal">
+        <div className="section-header reveal" data-ep="03" data-jp="実弾" data-world-hit>
           <div>
-            <p className="eyebrow">02 · Executable Engineering &amp; Sales Proof</p>
+            <p className="eyebrow">EP.03 — Live Fire · Executable Engineering &amp; Sales Proof</p>
             <h2 className="section-title">
               Don’t trust adjectives. <em>Break my engines.</em>
             </h2>

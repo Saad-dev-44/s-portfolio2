@@ -1,9 +1,14 @@
 import { HERO_PILLARS, HERO_REALITY_COMPARISON, SAAD } from '../data/portfolio'
 import { appStore, recordInteraction, sayWhisper, scrollToSection, setHeroChaos, toggleSalesXray, useStore } from '../core/state'
 import { acoustic } from '../core/sound'
-import { LiquidMonolith } from '../webgl/LiquidMonolith'
 import { TiltCard } from '../components/TiltCard'
 import { SalesPin } from '../components/SalesPin'
+
+const PILLAR_QUIPS = [
+  'Distributed systems: the part of me that stays calm when Hacker News shows up uninvited.',
+  'Product craft: interfaces that feel expensive, so your pricing page stops apologising.',
+  'Revenue engineering: I wire positioning and telemetry straight into checkout. Feelings optional.',
+]
 
 export function HeroSection() {
   const activePillar = useStore(appStore, (s) => s.heroPillar)
@@ -11,164 +16,193 @@ export function HeroSection() {
   const salesXray = useStore(appStore, (s) => s.salesXray)
 
   const selectPillar = (id: 0 | 1 | 2, click = false) => {
-    if (appStore.get().heroPillar !== id) {
-      appStore.set({ heroPillar: id })
-      if (click) {
-        acoustic.tap(0.95 + id * 0.08)
-        recordInteraction()
-        const names = [
-          'Tourbillon Gimbal locked — engineered for 10× traffic spikes without breaking a sweat.',
-          'Faceted Helical Rotor — zero-template 3D & TypeScript craft that commands instant price authority.',
-          'Parabolic Gravity Array — positioning, anchoring, and telemetry wired straight into checkout.',
-        ]
-        sayWhisper(`PILLAR 0${id + 1}`, names[id])
-      }
+    if (appStore.get().heroPillar === id && !click) return
+    appStore.set({ heroPillar: id })
+    if (click) {
+      acoustic.tap(0.95 + id * 0.08)
+      recordInteraction()
+      sayWhisper(`ARC 0${id + 1}`, PILLAR_QUIPS[id])
     }
   }
 
   const reality = heroChaos ? HERO_REALITY_COMPARISON.chaos : HERO_REALITY_COMPARISON.unified
 
   return (
-    <section id="hero" className="hero-section" data-section="hero">
-      <div className="container">
-        <div className="hero-layout">
-          <div className="hero-copy">
-            <p className="eyebrow">
-              {SAAD.title} — {SAAD.location}
-            </p>
+    <section id="hero" className={`hero ${heroChaos ? 'is-chaos' : ''}`} data-section="hero" data-world-hit>
+      <div className="hero__vertical" aria-hidden="true">
+        システム設計者 ・ 収益エンジニア ・ カサブランカ
+      </div>
 
-            <h1 className="hero-headline">
-              Systems built to survive.
-              <span className="hero-headline__serif">Interfaces built to close.</span>
-            </h1>
+      <div className="container hero__grid">
+        <div className="hero__copy">
+          <p className="hero__kicker">
+            <span className="ep-tag">EP.01</span>
+            <span>The Architect</span>
+            <span className="hero__kicker-dim">
+              {SAAD.location} · 33.57°N · {SAAD.availability}
+            </span>
+          </p>
 
-            <p className="hero-lead">
-              Most companies hire a backend architect who ignores users, a design studio that fears math, and a growth
-              agency that ships 60-slide excuses. I unify all three — turning sluggish stacks and polite brochure sites
-              into sub-40ms revenue machines.
-            </p>
+          <h1 className="hero__title" aria-label={`${SAAD.name} — ${SAAD.title}`}>
+            <span className="hero__saad" data-text="SAAD" aria-hidden="true">
+              SAAD
+            </span>
+            <span className="hero__side" aria-hidden="true">
+              <span className="hero__bhalil">BHALIL</span>
+              <span className="hero__role">
+                Systems Architect
+                <br />& Revenue Engineer
+              </span>
+            </span>
+          </h1>
 
-            {/* Interactive Founder Reality Switch */}
-            <div className={`reality-box ${heroChaos ? 'is-chaos' : ''}`}>
-              <div className="reality-box__bar">
-                <span className="reality-box__kicker">LIVE ARCHITECTURE COMPARISON</span>
-                <div className="seg-pill seg-pill--compact" role="group" aria-label="Compare execution reality">
-                  <button
-                    type="button"
-                    id="reality-unified-btn"
-                    className={!heroChaos ? 'is-active' : ''}
-                    onClick={() => {
-                      acoustic.confirm()
-                      setHeroChaos(false)
-                    }}
-                  >
-                    ✦ Saad · Unified Principal
-                  </button>
-                  <button
-                    type="button"
-                    id="reality-chaos-btn"
-                    className={heroChaos ? 'is-active is-danger-tab' : ''}
-                    onClick={() => {
-                      acoustic.tap(0.76)
-                      setHeroChaos(true)
-                    }}
-                  >
-                    ⚠ “3 Freelancers &amp; A Prayer”
-                  </button>
-                </div>
-              </div>
-
-              <p className="reality-box__headline">{reality.headline}</p>
-
-              <div className="reality-box__metrics">
-                {reality.metrics.map((m) => (
-                  <div key={m.label} className="reality-metric">
-                    <span>{m.label}</span>
-                    <strong className={m.tone === 'bad' ? 'tone-bad' : 'tone-good'}>{m.value}</strong>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="hero-actions">
-              <a
-                href="#simulator"
-                id="hero-primary-cta"
-                className="btn-luxe btn-luxe--primary"
-                onClick={(e) => {
-                  e.preventDefault()
-                  acoustic.confirm()
-                  scrollToSection('simulator')
-                }}
-              >
-                <span>Quantify Your Funnel Leak</span>
-                <span aria-hidden="true">↓</span>
-              </a>
-
-              <a
-                href="#suites"
-                id="hero-secondary-cta"
-                className="btn-luxe btn-luxe--ghost"
-                onClick={(e) => {
-                  e.preventDefault()
-                  acoustic.tap()
-                  scrollToSection('suites')
-                }}
-              >
-                <span>Stress-Test 4 Live Engines</span>
-              </a>
-
-              <button
-                type="button"
-                id="hero-xray-cta"
-                className={`btn-luxe btn-luxe--subtle ${salesXray ? 'is-active' : ''}`}
-                onClick={() => {
-                  acoustic.tap(1.12)
-                  toggleSalesXray()
-                }}
-              >
-                <span>{salesXray ? 'Hide Sales X-Ray' : 'Why This Page Converts'}</span>
-              </button>
-            </div>
+          <div className="hero__tapes">
+            <span className="tape tape--ink">Systems that survive.</span>
+            <span className="tape tape--red">Interfaces that close.</span>
           </div>
 
-          <div className="hero-sculpture">
-            <LiquidMonolith />
+          <p className="hero__lead">
+            Most companies hire a backend architect who ignores users, a design studio that fears math, and a growth
+            agency that ships 60-slide excuses. I am all three in one body. <strong>I sleep fine. My p99 is 28ms.</strong>
+          </p>
+
+          <div className="hero__ctas">
+            <a
+              href="#concierge"
+              id="hero-primary-cta"
+              className="btn btn--acid"
+              onClick={(e) => {
+                e.preventDefault()
+                acoustic.confirm()
+                scrollToSection('concierge')
+              }}
+            >
+              Hire the psychopath <span aria-hidden="true">→</span>
+            </a>
+            <a
+              href="#simulator"
+              id="hero-secondary-cta"
+              className="btn btn--paper"
+              onClick={(e) => {
+                e.preventDefault()
+                acoustic.tap()
+                scrollToSection('simulator')
+              }}
+            >
+              Enter the system <span aria-hidden="true">↓</span>
+            </a>
+            <button
+              type="button"
+              id="hero-xray-cta"
+              className={`btn btn--ghost ${salesXray ? 'is-active' : ''}`}
+              onClick={() => {
+                acoustic.tap(1.12)
+                toggleSalesXray()
+              }}
+            >
+              {salesXray ? 'Hide the X-Ray' : 'Why this page converts'} <kbd>S</kbd>
+            </button>
+          </div>
+
+          <div className={`reality ${heroChaos ? 'is-chaos' : ''}`}>
+            <div className="reality__bar">
+              <span className="reality__kicker">Pick your reality</span>
+              <div className="reality__switch" role="group" aria-label="Compare execution reality">
+                <button
+                  type="button"
+                  id="reality-unified-btn"
+                  className={!heroChaos ? 'is-active' : ''}
+                  onClick={() => {
+                    acoustic.confirm()
+                    setHeroChaos(false)
+                  }}
+                >
+                  ✦ Saad
+                </button>
+                <button
+                  type="button"
+                  id="reality-chaos-btn"
+                  className={heroChaos ? 'is-active is-danger' : ''}
+                  onClick={() => {
+                    acoustic.tap(0.76)
+                    setHeroChaos(true)
+                  }}
+                >
+                  ⚠ 3 Freelancers &amp; A Prayer
+                </button>
+              </div>
+            </div>
+            <p className="reality__headline">{reality.headline}</p>
+            <div className="reality__metrics">
+              {reality.metrics.map((m) => (
+                <div key={m.label} className="reality__metric">
+                  <span>{m.label}</span>
+                  <strong className={m.tone === 'bad' ? 'tone-bad' : 'tone-good'}>{m.value}</strong>
+                </div>
+              ))}
+            </div>
+            <p className="reality__hint">{heroChaos ? '↑ look at the island. that is your Friday.' : '↑ flip it. watch the island.'}</p>
           </div>
         </div>
 
-        <SalesPin sectionKey="hero" />
+        <div className="hero__stickers" aria-hidden="true">
+          <span className="stamp stamp--approved">
+            Approved
+            <br />
+            for production
+          </span>
+          <span className="sticker sticker--metric">
+            p99 <b>28ms</b>
+          </span>
+          <span className="scribble scribble--die">
+            this stack
+            <br />
+            won’t die
+            <svg viewBox="0 0 120 80" className="scribble__arrow">
+              <path d="M8 10 C 40 6, 80 20, 100 62" />
+              <path d="M86 56 L 101 64 L 104 47" />
+            </svg>
+          </span>
+          <span className="sticker sticker--barcode">
+            <i />
+            SB-2026-0001
+          </span>
+          <span className="scribble scribble--click">click the sky ✸</span>
+        </div>
+      </div>
 
-        {/* 3D-Tilting Interactive Discipline Rail — morphs the 3D Horological Core */}
-        <div className="pillar-rail" role="tablist" aria-label="Core engineering and commercial disciplines">
+      <div className="container">
+        <SalesPin sectionKey="hero" />
+        <div className="hero__arcs" role="tablist" aria-label="Core disciplines">
           {HERO_PILLARS.map((p) => {
             const active = activePillar === p.id
             return (
-              <TiltCard key={p.id} maxTilt={5}>
+              <TiltCard key={p.id} maxTilt={6}>
                 <button
                   type="button"
                   role="tab"
                   id={`hero-pillar-${p.id}`}
                   aria-selected={active}
-                  className={`pillar-card ${active ? 'is-active' : ''}`}
+                  className={`arc ${active ? 'is-active' : ''}`}
                   onMouseEnter={() => selectPillar(p.id, false)}
                   onClick={() => selectPillar(p.id, true)}
                 >
-                  <div className="pillar-card__top">
-                    <span className="pillar-card__index">{p.index}</span>
-                    <span className="pillar-card__sub">{p.subtitle}</span>
-                  </div>
-                  <h2 className="pillar-card__title">{p.title}</h2>
-                  <p className="pillar-card__detail">{p.detail}</p>
-                  <div className="pillar-card__foot">
-                    <span className="pillar-card__metric">{p.metric}</span>
-                    <span className="pillar-card__morph">Morph 3D ↻</span>
-                  </div>
+                  <span className="arc__num">{p.index}</span>
+                  <span className="arc__sub">{p.subtitle}</span>
+                  <span className="arc__title">{p.title}</span>
+                  <span className="arc__detail">{p.detail}</span>
+                  <span className="arc__metric">{p.metric}</span>
                 </button>
               </TiltCard>
             )
           })}
         </div>
+      </div>
+
+      <div className="hero__cue" aria-hidden="true">
+        <span>scroll</span>
+        <i />
+        <span>次へ</span>
       </div>
     </section>
   )

@@ -78,9 +78,9 @@ export function ConciergeSection() {
   return (
     <section id="concierge" className="section" data-section="concierge">
       <div className="container">
-        <div className="section-header reveal">
+        <div className="section-header reveal" data-ep="06" data-jp="契約" data-world-hit>
           <div>
-            <p className="eyebrow">05 · Executive Deal Room</p>
+            <p className="eyebrow">EP.06 — The Deal · Executive Deal Room</p>
             <h2 className="section-title">
               Skip the 4-call sales funnel. <em>Author your brief in 30s.</em>
             </h2>

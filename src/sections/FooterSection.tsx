@@ -50,7 +50,7 @@ export function FooterSection() {
   const persona = classifyVisitorPersona(snap)
 
   return (
-    <footer className="footer-section">
+    <footer className="footer-section" id="colophon" data-world-hit>
       <div className="container">
         {/* Transparent On-Device Telemetry Mirror — proves behavioral lead scoring without creepy pixels */}
         <div className="telemetry-mirror">
@@ -97,34 +97,34 @@ export function FooterSection() {
 
         <div className="footer-columns">
           <div className="footer-col">
-            <span className="footer-col__title">Architecture Index</span>
+            <span className="footer-col__title">Episode Index</span>
             <a href="#simulator" onClick={(e) => (e.preventDefault(), scrollToSection('simulator'))}>
-              01 · Revenue × Infra Twin
+              EP.02 · The Leak (Twin Engine)
             </a>
             <a href="#suites" onClick={(e) => (e.preventDefault(), scrollToSection('suites'))}>
-              02 · 4 Live Proof Engines
+              EP.03 · Live Fire (4 Engines)
             </a>
             <a href="#architecture" onClick={(e) => (e.preventDefault(), scrollToSection('architecture'))}>
-              03 · 3D Isometric Stack
+              EP.04 · The Tower (3D Stack)
             </a>
             <a href="#commissions" onClick={(e) => (e.preventDefault(), scrollToSection('commissions'))}>
-              04 · Objections &amp; Commissions
+              EP.05 · The Price (Commissions)
             </a>
             <a href="#concierge" onClick={(e) => (e.preventDefault(), scrollToSection('concierge'))}>
-              05 · 30s Deal Room
+              EP.06 · The Deal (30s Brief)
             </a>
           </div>
 
           <div className="footer-col">
-            <span className="footer-col__title">Hardware Finishes</span>
+            <span className="footer-col__title">3D Island Sky</span>
             <button type="button" className={finish === 'obsidian' ? 'is-active' : ''} onClick={() => setFinish('obsidian')}>
-              Obsidian Gold {finish === 'obsidian' ? '· Active' : ''}
+              Sunset {finish === 'obsidian' ? '· Active' : ''}
             </button>
             <button type="button" className={finish === 'neon' ? 'is-active' : ''} onClick={() => setFinish('neon')}>
-              Neon Carbon {finish === 'neon' ? '· Active' : ''}
+              Night Shift / Neon Carbon {finish === 'neon' ? '· Active' : ''}
             </button>
             <button type="button" className={finish === 'titanium' ? 'is-active' : ''} onClick={() => setFinish('titanium')}>
-              Titanium Day {finish === 'titanium' ? '· Active' : ''}
+              Blood Moon {finish === 'titanium' ? '· Active' : ''}
             </button>
           </div>
 
@@ -140,7 +140,7 @@ export function FooterSection() {
               <kbd>I</kbd> Architectural Caliper
             </button>
             <span>
-              <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> Switch Finish
+              <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> Switch Sky
             </span>
           </div>
 

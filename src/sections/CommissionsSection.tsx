@@ -30,9 +30,9 @@ export function CommissionsSection() {
   return (
     <section id="commissions" className="section" data-section="commissions">
       <div className="container">
-        <div className="section-header reveal">
+        <div className="section-header reveal" data-ep="05" data-jp="値段" data-world-hit>
           <div>
-            <p className="eyebrow">04 · Objections &amp; Commissions</p>
+            <p className="eyebrow">EP.05 — The Price · Objections &amp; Commissions</p>
             <h2 className="section-title">
               Fixed scope. <em>Asymmetric upside.</em>
             </h2>

@@ -15,17 +15,17 @@ import {
 import { acoustic, toggleSound } from '../core/sound'
 
 const NAV_ITEMS = [
-  { id: 'simulator', label: 'Twin Engine' },
-  { id: 'suites', label: 'Live Suites' },
-  { id: 'architecture', label: '3D Stack' },
-  { id: 'commissions', label: 'Commissions' },
-  { id: 'concierge', label: 'Concierge' },
+  { id: 'simulator', label: 'The Leak', ep: '02' },
+  { id: 'suites', label: 'Live Fire', ep: '03' },
+  { id: 'architecture', label: 'The Tower', ep: '04' },
+  { id: 'commissions', label: 'The Price', ep: '05' },
+  { id: 'concierge', label: 'The Deal', ep: '06' },
 ] as const
 
 const FINISHES: { id: FinishId; label: string; swatch: string }[] = [
-  { id: 'obsidian', label: 'Obsidian Gold', swatch: '#e5c07b' },
-  { id: 'neon', label: 'Neon Carbon', swatch: '#c8ff2e' },
-  { id: 'titanium', label: 'Titanium Day', swatch: '#d94426' },
+  { id: 'obsidian', label: 'Sunset', swatch: '#ff7a2a' },
+  { id: 'neon', label: 'Night Shift', swatch: '#2de2e6' },
+  { id: 'titanium', label: 'Blood Moon', swatch: '#e3170a' },
 ]
 
 function useCasablancaClock() {
@@ -97,7 +97,7 @@ export function AtelierBar() {
   const handleFinish = (f: FinishId, label: string) => {
     setFinish(f)
     acoustic.tap(f === 'neon' ? 1.18 : f === 'titanium' ? 1.08 : 0.96)
-    notify(`Finish · ${label}`)
+    notify(`Sky · ${label}`)
   }
 
   const handleSound = () => {
@@ -125,7 +125,9 @@ export function AtelierBar() {
             {SAAD.monogram}
           </span>
           <span className="brand__meta">
-            <span className="brand__name">{SAAD.name}</span>
+            <span className="brand__name">
+              {SAAD.name} <em>サード</em>
+            </span>
             <span className="brand__status">
               <i className="status-dot" />
               {SAAD.countryCode} {time} · {SAAD.availability}
@@ -146,6 +148,7 @@ export function AtelierBar() {
                 scrollToSection(item.id)
               }}
             >
+              <i>{item.ep}</i>
               {item.label}
             </a>
           ))}
@@ -164,10 +167,10 @@ export function AtelierBar() {
             title="Reveal the sales psychology engineered into this portfolio (Shortcut: S)"
           >
             <i className="xray-trigger__dot" aria-hidden="true" />
-            <span>Sales X-Ray</span>
+            <span>X-Ray</span>
           </button>
 
-          <div className="finish-picker" role="group" aria-label="Material finish">
+          <div className="finish-picker" role="group" aria-label="Sky mode">
             {FINISHES.map((f) => (
               <button
                 key={f.id}
@@ -175,8 +178,8 @@ export function AtelierBar() {
                 id={`finish-${f.id}`}
                 className={`finish-picker__btn ${finish === f.id ? 'is-active' : ''}`}
                 onClick={() => handleFinish(f.id, f.label)}
-                title={`Finish: ${f.label}`}
-                aria-label={`Switch finish to ${f.label}`}
+                title={`Sky: ${f.label}`}
+                aria-label={`Switch sky to ${f.label}`}
                 aria-pressed={finish === f.id}
               >
                 <span style={{ background: f.swatch }} />
@@ -237,7 +240,7 @@ export function AtelierBar() {
               scrollToSection('concierge')
             }}
           >
-            <span>Commission</span>
+            <span>Hire</span>
             <span aria-hidden="true">→</span>
           </a>
         </div>
@@ -268,7 +271,7 @@ export function AtelierBar() {
             }}
             title="Estimated revenue leaked on an unoptimized $150k/mo funnel during your session — click to model yours"
           >
-            <span>Unoptimized stack leak while you read:</span>
+            <span>Your stack leaked while you read:</span>
             <strong>-${leakedDollars}</strong>
           </button>
         </div>

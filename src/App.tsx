@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { appStore, notify, sayWhisper, setFinish, toggleSalesXray } from './core/state'
 import { acoustic } from './core/sound'
 import { AtelierBar } from './components/AtelierBar'
+import { WorldCanvas } from './world/WorldCanvas'
 import { CommandPalette } from './components/CommandPalette'
 import { InspectorOverlay } from './components/InspectorOverlay'
 import { ToastCapsule } from './components/ToastCapsule'
@@ -45,11 +46,11 @@ export default function App() {
   useEffect(() => {
     const visited = new Set<string>(['hero'])
     const sectionQuips: Record<string, [string, string]> = {
-      simulator: ['TWIN ENGINE', 'Drag your traffic & LTV sliders — or load "Un-tuned Agency Stack" to see what lag actually costs.'],
-      suites: ['LIVE PROOF', 'Zero Figma mockups here. Assassinate an API node, crash a Kafka worker, or bend the neural net.'],
-      architecture: ['3D CUTAWAY', 'Move your cursor across the 3D isometric stack — click any slab to read its ADR & failure shield.'],
-      commissions: ['ZERO FLUFF', 'Skipped to the numbers? Hit the Objection Guillotine first — let’s kill the agency comparison.'],
-      concierge: ['DEAL ROOM', '3 clicks generates a complete Week-1 engineering prescription. Direct reply from Saad < 24h.'],
+      simulator: ['EP.02 THE LEAK', 'Those cyan waterfalls are your revenue falling off the island. Load "Un-tuned Agency Stack" and weep.'],
+      suites: ['EP.03 LIVE FIRE', 'Zero Figma mockups. Assassinate an API pod, crash a Kafka worker, bully the neural net. It forgives you.'],
+      architecture: ['EP.04 THE TOWER', 'See the floating stack on the island? Explode it here. Every slab has an ADR, because I am that guy.'],
+      commissions: ['EP.05 THE PRICE', 'Skipped straight to pricing? Respect. Hit the Objection Guillotine first.'],
+      concierge: ['EP.06 THE DEAL', 'Three clicks writes your Week-1 prescription. The lighthouse is on. I reply in under 24h.'],
     }
     const io = new IntersectionObserver(
       (entries) => {
@@ -130,15 +131,15 @@ export default function App() {
       } else if (e.key === '1') {
         setFinish('obsidian')
         acoustic.tap(0.95)
-        notify('Finish · Obsidian Gold')
+        notify('Sky · Sunset')
       } else if (e.key === '2') {
         setFinish('neon')
         acoustic.tap(1.15)
-        notify('Finish · Neon Carbon')
+        notify('Sky · Night Shift')
       } else if (e.key === '3') {
         setFinish('titanium')
         acoustic.tap(1.05)
-        notify('Finish · Titanium Day')
+        notify('Sky · Blood Moon')
       }
     }
     window.addEventListener('keydown', onKey)
@@ -147,6 +148,8 @@ export default function App() {
 
   return (
     <>
+      <WorldCanvas />
+      <div className="paper-grain" aria-hidden="true" />
       <AtelierBar />
       <main id="main-content">
         <HeroSection />

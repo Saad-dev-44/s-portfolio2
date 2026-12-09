@@ -33,7 +33,7 @@ export function useStore<T extends object, S>(store: Store<T>, selector: (s: T) 
 
 function loadFinish(): FinishId {
   try {
-    const v = localStorage.getItem('sb.finish') as FinishId | null
+    const v = localStorage.getItem('sb.sky') as FinishId | null
     if (v === 'obsidian' || v === 'neon' || v === 'titanium') return v
   } catch {
     /* ignore */
@@ -74,8 +74,8 @@ export interface AppState {
 
 const INITIAL_WHISPER: WhisperNote = {
   id: 0,
-  tag: 'ATELIER LIVE',
-  text: 'Try toggling “3 Freelancers & A Prayer” below — or press S to reveal the Sales Psychology X-Ray.',
+  tag: 'NARRATOR',
+  text: 'Welcome to the island. Flip “3 Freelancers & A Prayer” and watch it burn — or press S to see how this page is selling to you.',
 }
 
 export const appStore = createStore<AppState>({
@@ -156,16 +156,16 @@ export function setFinish(finish: FinishId) {
   appStore.set((s) => ({ finish, interactions: s.interactions + 1 }))
   document.documentElement.setAttribute('data-finish', finish)
   try {
-    localStorage.setItem('sb.finish', finish)
+    localStorage.setItem('sb.sky', finish)
   } catch {
     /* ignore */
   }
   const quips: Record<FinishId, string> = {
-    obsidian: 'Obsidian Gold — boardroom gravitas with 18k specular edges.',
-    neon: 'Neon Carbon — telemetry mode for late-night shipping & 60fps benchmarks.',
-    titanium: 'Titanium Day — Swiss daylight precision. Zero dark-mode hiding spots.',
+    obsidian: 'Sunset. The golden hour where deploys go out and nobody panics.',
+    neon: 'Night shift. Every lit window is a server I would trust with your Black Friday.',
+    titanium: 'Blood moon. This is what your infra looks like to me when I read your current AWS bill.',
   }
-  sayWhisper('FINISH', quips[finish])
+  sayWhisper('SKY', quips[finish])
 }
 
 export function recordLab(lab: LabId) {

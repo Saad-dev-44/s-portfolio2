@@ -32,9 +32,9 @@ export function StackArchitecture() {
   return (
     <section id="architecture" className="section" data-section="architecture">
       <div className="container">
-        <div className="section-header reveal">
+        <div className="section-header reveal" data-ep="04" data-jp="塔" data-world-hit>
           <div>
-            <p className="eyebrow">03 · 3D Vertical Stack Cutaway</p>
+            <p className="eyebrow">EP.04 — The Tower · Vertical Stack Cutaway</p>
             <h2 className="section-title">
               One principal mind <em>from Kafka offset to checkout copy.</em>
             </h2>
