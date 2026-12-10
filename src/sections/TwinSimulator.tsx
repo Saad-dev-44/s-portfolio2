@@ -192,9 +192,8 @@ export function TwinSimulator() {
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
         ctx.clearRect(0, 0, w, h)
 
-        const { metrics: m, viralSpike: spike } = simRef.current
-        const isLight = false
-        const accent = '#2de2e6'
+        const { metrics: m, viralSpike: spike, finish: fin } = simRef.current
+        const accent = fin === 'neon' ? '#2de2e6' : fin === 'titanium' ? '#ff6a3d' : '#ffe14d'
         const inkDim = 'rgba(244, 238, 226, 0.12)'
         const labelCol = 'rgba(244, 238, 226, 0.5)'
         const badCol = '#ff3b1f'
@@ -295,7 +294,7 @@ export function TwinSimulator() {
             continue
           }
 
-          const col = p.kind === 'qualified' ? accent : p.kind === 'dropped' ? badCol : isLight ? '#2a2d35' : '#cfd5df'
+          const col = p.kind === 'qualified' ? accent : p.kind === 'dropped' ? badCol : '#cfd5df'
           // Velocity light streak
           ctx.beginPath()
           ctx.moveTo(p.px, p.py)

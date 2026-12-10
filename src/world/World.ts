@@ -420,6 +420,12 @@ export class World {
   private shock!: THREE.Mesh
   private shockT = 1
   private island = new THREE.Group()
+  private textures: THREE.Texture[] = []
+  private _pos = new THREE.Vector3()
+  private _look = new THREE.Vector3()
+  private _proj = new THREE.Vector3()
+  private _lerpPal = clonePalette(PALETTES.sunset)
+  private _psychoPal = clonePalette(PALETTES.sunset)
 
   readonly landmarks: Record<LandmarkId, THREE.Vector3> = {
     labs: new THREE.Vector3(-5, 5.4, 1),
@@ -454,11 +460,17 @@ export class World {
     this.gradientMap.magFilter = THREE.NearestFilter
     this.gradientMap.generateMipmaps = false
     this.gradientMap.needsUpdate = true
+    this.textures.push(this.gradientMap)
 
-    // render target with float depth for the ink pass
-    const depth = new THREE.DepthTexture(4, 4, THREE.FloatType)
+    // render target with safe WebGL fallback for mobile Safari / low-end GPUs
+    const gl = this.renderer.getContext()
+    const isWebGL2 = this.renderer.capabilities.isWebGL2
+    const supportsHalfFloatRT = isWebGL2
+      ? Boolean(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'))
+      : Boolean(gl.getExtension('EXT_color_buffer_half_float'))
+    const depth = new THREE.DepthTexture(4, 4, isWebGL2 ? THREE.FloatType : THREE.UnsignedIntType)
     this.rt = new THREE.WebGLRenderTarget(4, 4, {
-      type: THREE.HalfFloatType,
+      type: supportsHalfFloatRT ? THREE.HalfFloatType : THREE.UnsignedByteType,
       minFilter: THREE.LinearFilter,
       magFilter: THREE.LinearFilter,
       depthTexture: depth,
@@ -732,6 +744,7 @@ export class World {
     tex.magFilter = THREE.NearestFilter
     tex.minFilter = THREE.LinearFilter
     tex.generateMipmaps = false
+    this.textures.push(tex)
     return tex
   }
 
@@ -897,6 +910,7 @@ export class World {
     tex.magFilter = THREE.NearestFilter
     tex.minFilter = THREE.NearestFilter
     tex.generateMipmaps = false
+    this.textures.push(tex)
     const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.9, 4.6, 24), this.toon('#ffffff', { map: tex }))
     tower.position.y = 2.3
     g.add(tower)
@@ -1263,7 +1277,7 @@ export class World {
 
   /** Project a landmark to CSS pixels. */
   project(id: LandmarkId, out: { x: number; y: number; visible: boolean }) {
-    const v = this.landmarks[id].clone().applyMatrix4(this.island.matrixWorld).project(this.camera)
+    const v = this._proj.copy(this.landmarks[id]).applyMatrix4(this.island.matrixWorld).project(this.camera)
     out.x = (v.x * 0.5 + 0.5) * this.w
     out.y = (-v.y * 0.5 + 0.5) * this.h
     out.visible = v.z < 1 && v.x > -1.1 && v.x < 1.1 && v.y > -1.1 && v.y < 1.1
@@ -1313,7 +1327,10 @@ export class World {
 
   dispose() {
     this.stop()
+    this.rt.depthTexture?.dispose()
     this.rt.dispose()
+    for (const tex of this.textures) tex.dispose()
+    this.textures.length = 0
     this.renderer.dispose()
     this.scene.traverse((o) => {
       const m = o as THREE.Mesh
@@ -1337,27 +1354,25 @@ export class World {
     if (this.impact < 0.005) this.impact = 0
     this.kick *= Math.exp(-dt * 4)
     this.exploded += (this.explodedTarget - this.exploded) * (1 - Math.exp(-dt * 3))
-    let target = this.chaos > 0.02 ? lerpPalette(this.palTarget, PALETTES.blood, this.chaos) : this.palTarget
+    let target = this.chaos > 0.02 ? lerpPaletteInto(this._lerpPal, this.palTarget, PALETTES.blood, this.chaos) : this.palTarget
     if (this.psycho > 0.01) {
-      target = lerpPalette(target, PSYCHO_PALETTE, this.psycho)
+      target = lerpPaletteInto(this._psychoPal, target, PSYCHO_PALETTE, this.psycho)
     }
     stepPalette(this.pal, target, 1 - Math.exp(-dt * 2.4))
     this.applyPalette()
 
     this.pointerS.lerp(this.pointer, 1 - Math.exp(-dt * 4))
 
-    let pos: THREE.Vector3
-    let look: THREE.Vector3
     let shift: number
 
     if (this.orbitActive) {
       const cosP = Math.cos(this.orbitPhi)
-      pos = new THREE.Vector3(
+      this._pos.set(
         this.orbitTarget.x + Math.cos(this.orbitTheta) * cosP * this.orbitRadius,
         this.orbitTarget.y + Math.sin(this.orbitPhi) * this.orbitRadius,
         this.orbitTarget.z + Math.sin(this.orbitTheta) * cosP * this.orbitRadius,
       )
-      look = this.orbitTarget.clone()
+      this._look.copy(this.orbitTarget)
       shift = 0
     } else {
       // camera: orbit-interpolate between episode stations
@@ -1366,17 +1381,17 @@ export class World {
       const i1 = Math.min(STATIONS.length - 1, i0 + 1)
       const f = smooth(this.stationF - i0)
       const A = STATIONS[i0], B = STATIONS[i1]
-      pos = orbitLerp(A.pos, B.pos, f)
-      look = A.look.clone().lerp(B.look, f)
+      orbitLerpInto(this._pos, A.pos, B.pos, f)
+      this._look.copy(A.look).lerp(B.look, f)
       shift = A.shift + (B.shift - A.shift) * f
 
-      const th = Math.atan2(pos.z, pos.x) + this.pointerS.x * 0.06 + Math.sin(t * 0.13) * 0.025
-      const rr = Math.hypot(pos.x, pos.z)
-      pos.set(Math.cos(th) * rr, pos.y + this.pointerS.y * 0.8, Math.sin(th) * rr)
+      const th = Math.atan2(this._pos.z, this._pos.x) + this.pointerS.x * 0.06 + Math.sin(t * 0.13) * 0.025
+      const rr = Math.hypot(this._pos.x, this._pos.z)
+      this._pos.set(Math.cos(th) * rr, this._pos.y + this.pointerS.y * 0.8, Math.sin(th) * rr)
     }
 
-    this.camPos.lerp(pos, k)
-    this.camLook.lerp(look, k)
+    this.camPos.lerp(this._pos, k)
+    this.camLook.lerp(this._look, k)
     this.camShift += (shift - this.camShift) * k
     const shake = this.chaos * 0.06 + this.kick * 0.25 + this.impact * 0.18 + this.psycho * 0.014
     this.camera.position.copy(this.camPos)
@@ -1534,7 +1549,7 @@ function smooth(x: number) {
   return x * x * (3 - 2 * x)
 }
 
-function orbitLerp(a: THREE.Vector3, b: THREE.Vector3, f: number) {
+function orbitLerpInto(out: THREE.Vector3, a: THREE.Vector3, b: THREE.Vector3, f: number) {
   const ta = Math.atan2(a.z, a.x)
   let tb = Math.atan2(b.z, b.x)
   let d = tb - ta
@@ -1545,7 +1560,7 @@ function orbitLerp(a: THREE.Vector3, b: THREE.Vector3, f: number) {
   // lift slightly mid-flight so the camera arcs over the city
   const r = ra + (rb - ra) * f + Math.sin(f * Math.PI) * 3
   const y = a.y + (b.y - a.y) * f + Math.sin(f * Math.PI) * 3.5
-  return new THREE.Vector3(Math.cos(tb) * r, y, Math.sin(tb) * r)
+  return out.set(Math.cos(tb) * r, y, Math.sin(tb) * r)
 }
 
 function clonePalette(p: Palette): Palette {
@@ -1554,13 +1569,14 @@ function clonePalette(p: Palette): Palette {
   return out as unknown as Palette
 }
 
-function lerpPalette(a: Palette, b: Palette, f: number): Palette {
-  const out = {} as Record<string, unknown>
+function lerpPaletteInto(out: Palette, a: Palette, b: Palette, f: number): Palette {
+  const o = out as unknown as Record<string, unknown>
   for (const key of Object.keys(a) as (keyof Palette)[]) {
     const va = a[key], vb = b[key]
-    out[key] = va instanceof THREE.Color ? va.clone().lerp(vb as THREE.Color, f) : (va as number) + ((vb as number) - (va as number)) * f
+    if (va instanceof THREE.Color) (o[key] as THREE.Color).copy(va).lerp(vb as THREE.Color, f)
+    else o[key] = (va as number) + ((vb as number) - (va as number)) * f
   }
-  return out as unknown as Palette
+  return out
 }
 
 function stepPalette(cur: Palette, target: Palette, f: number) {

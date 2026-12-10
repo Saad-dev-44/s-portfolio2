@@ -150,6 +150,13 @@ function StreamSuite() {
     const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting))
     io.observe(cv)
 
+    const styles = getComputedStyle(document.documentElement)
+    const accent = styles.getPropertyValue('--accent').trim() || '#e5c07b'
+    const ink = styles.getPropertyValue('--ink').trim() || '#f4f3ef'
+    const muted = styles.getPropertyValue('--ink-3').trim() || '#5f6470'
+    const line = styles.getPropertyValue('--border-strong').trim() || 'rgba(255,255,255,0.14)'
+    const surface = styles.getPropertyValue('--surface-2').trim() || '#13161c'
+
     let raf = 0
     let last = performance.now()
     let uiAcc = 0
@@ -213,13 +220,6 @@ function StreamSuite() {
           aliveWorkers: aliveCount,
         })
       }
-
-      const styles = getComputedStyle(document.documentElement)
-      const accent = styles.getPropertyValue('--accent').trim() || '#e5c07b'
-      const ink = styles.getPropertyValue('--ink').trim() || '#f4f3ef'
-      const muted = styles.getPropertyValue('--ink-3').trim() || '#5f6470'
-      const line = styles.getPropertyValue('--border-strong').trim() || 'rgba(255,255,255,0.14)'
-      const surface = styles.getPropertyValue('--surface-2').trim() || '#13161c'
 
       ctx.save()
       ctx.scale(dpr, dpr)
@@ -534,6 +534,13 @@ function ClusterSuite() {
     const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting))
     io.observe(cv)
 
+    const styles = getComputedStyle(document.documentElement)
+    const accent = styles.getPropertyValue('--accent').trim() || '#e5c07b'
+    const ink = styles.getPropertyValue('--ink').trim() || '#f4f3ef'
+    const muted = styles.getPropertyValue('--ink-3').trim() || '#5f6470'
+    const line = styles.getPropertyValue('--border-strong').trim() || 'rgba(255,255,255,0.14)'
+    const surface = styles.getPropertyValue('--surface-2').trim() || '#13161c'
+
     let raf = 0
     let last = performance.now()
     let uiAcc = 0
@@ -587,13 +594,6 @@ function ClusterSuite() {
           dbLoad: Math.round(Math.min(100, dbUtil * 100)),
         })
       }
-
-      const styles = getComputedStyle(document.documentElement)
-      const accent = styles.getPropertyValue('--accent').trim() || '#e5c07b'
-      const ink = styles.getPropertyValue('--ink').trim() || '#f4f3ef'
-      const muted = styles.getPropertyValue('--ink-3').trim() || '#5f6470'
-      const line = styles.getPropertyValue('--border-strong').trim() || 'rgba(255,255,255,0.14)'
-      const surface = styles.getPropertyValue('--surface-2').trim() || '#13161c'
 
       ctx.save()
       ctx.scale(dpr, dpr)
@@ -1008,6 +1008,16 @@ function NeuralSuite() {
     const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting))
     io.observe(cv)
 
+    const styles = getComputedStyle(document.documentElement)
+    const accentHex = styles.getPropertyValue('--accent').trim() || '#e5c07b'
+    const bgHex = styles.getPropertyValue('--surface-1').trim() || '#0d0f13'
+    const muted = styles.getPropertyValue('--ink-3').trim() || '#616774'
+    const lineCol = styles.getPropertyValue('--border-strong').trim() || 'rgba(255,255,255,0.16)'
+    const [ar, ag, ab] = hexToRgb(accentHex)
+    const [br, bgc, bb] = hexToRgb(bgHex)
+    const img = octx.createImageData(HEAT_RES, HEAT_RES)
+    const px = img.data
+
     let raf = 0
     let frame = 0
 
@@ -1030,16 +1040,7 @@ function NeuralSuite() {
         }
       }
 
-      const styles = getComputedStyle(document.documentElement)
-      const accentHex = styles.getPropertyValue('--accent').trim() || '#e5c07b'
-      const bgHex = styles.getPropertyValue('--surface-1').trim() || '#0d0f13'
-      const muted = styles.getPropertyValue('--ink-3').trim() || '#616774'
-      const lineCol = styles.getPropertyValue('--border-strong').trim() || 'rgba(255,255,255,0.16)'
-      const [ar, ag, ab] = hexToRgb(accentHex)
-      const [br, bgc, bb] = hexToRgb(bgHex)
 
-      const img = octx.createImageData(HEAT_RES, HEAT_RES)
-      const px = img.data
       for (let gy = 0; gy < HEAT_RES; gy++) {
         const ny = 1 - (gy / (HEAT_RES - 1)) * 2
         for (let gx = 0; gx < HEAT_RES; gx++) {
