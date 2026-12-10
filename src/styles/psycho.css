@@ -2604,3 +2604,657 @@ html[data-psycho] .stamp--approved {
     animation: none !important;
   }
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+ *  LABS MK.II — BRUTALIST TERMINAL, ORDERBOOK, CRDT MESH, FIREWALL & RACE UI
+ * ═══════════════════════════════════════════════════════════════════════════ */
+.lab-clob-grid {
+  display: grid;
+  grid-template-columns: minmax(250px, 0.92fr) minmax(0, 1.08fr);
+  border-bottom: 1px solid var(--border);
+  background: #0b0708;
+}
+
+.lab-book {
+  border-right: 2px solid var(--border-strong);
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.lab-book__head {
+  display: grid;
+  grid-template-columns: 1fr 0.8fr 0.8fr;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  background: #120c0d;
+}
+
+.lab-book__head span:not(:first-child) {
+  text-align: right;
+}
+
+.lab-book__row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 0.8fr 0.8fr;
+  width: 100%;
+  padding: 5px 12px;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  overflow: hidden;
+  transition: background-color 0.1s;
+}
+
+.lab-book__row span {
+  position: relative;
+  z-index: 1;
+}
+
+.lab-book__row span:not(:first-child) {
+  text-align: right;
+  color: var(--ink-2);
+}
+
+.lab-book__bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: var(--depth, 20%);
+  pointer-events: none;
+  transition: width 0.16s ease-out;
+}
+
+.lab-book__row--ask .lab-book__price {
+  color: #ff4b36;
+  font-weight: 700;
+}
+
+.lab-book__row--ask .lab-book__bar {
+  background: rgba(255, 42, 20, 0.18);
+}
+
+.lab-book__row--bid .lab-book__price {
+  color: #3dff9a;
+  font-weight: 700;
+}
+
+.lab-book__row--bid .lab-book__bar {
+  background: rgba(61, 255, 154, 0.16);
+}
+
+.lab-book__row.is-sweep {
+  background: rgba(255, 225, 77, 0.16);
+  outline: 1px solid rgba(255, 225, 77, 0.5);
+}
+
+.lab-book__spread {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  background: #171011;
+  border-block: 2px solid #000;
+}
+
+.lab-book__spread strong {
+  font-family: var(--font-display);
+  font-size: 20px;
+  letter-spacing: 0.02em;
+  color: var(--acid);
+}
+
+.lab-book__spread span {
+  font-size: 10px;
+  color: var(--ink-3);
+}
+
+.lab-clob-viz {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: #0d090a;
+}
+
+.lab-depth-canvas {
+  width: 100%;
+  height: 205px;
+}
+
+.lab-tape {
+  border-top: 2px solid var(--border);
+  padding: 10px 14px;
+  background: #120c0d;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.lab-tape__head {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  color: var(--ink-3);
+  margin-bottom: 2px;
+}
+
+.lab-tape__row {
+  display: grid;
+  grid-template-columns: 52px 1fr 1fr auto;
+  gap: 8px;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  padding: 3px 6px;
+  background: rgba(255, 255, 255, 0.03);
+  border-left: 3px solid transparent;
+}
+
+.lab-tape__row.is-buy {
+  border-left-color: #3dff9a;
+}
+
+.lab-tape__row.is-sell {
+  border-left-color: #ff2a14;
+}
+
+.lab-tape__side {
+  font-weight: 800;
+}
+
+.lab-tape__row.is-buy .lab-tape__side {
+  color: #3dff9a;
+}
+
+.lab-tape__row.is-sell .lab-tape__side {
+  color: #ff4b36;
+}
+
+/* ── Suite 02: CRDT Submarine Cable Mesh ── */
+.lab-crdt-stage {
+  background: #0b0809;
+  display: flex;
+  flex-direction: column;
+}
+
+.lab-crdt-svg-wrap {
+  position: relative;
+  padding: 12px 14px 6px;
+  background:
+    radial-gradient(circle at 50% 45%, rgba(45, 226, 230, 0.08), transparent 68%),
+    radial-gradient(circle, rgba(246, 239, 226, 0.08) 1px, transparent 1.2px) 0 0 / 16px 16px,
+    #0b0809;
+  border-bottom: 2px solid var(--border);
+}
+
+.lab-crdt-hint {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--cyan);
+  margin-bottom: 4px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.lab-crdt-svg {
+  width: 100%;
+  height: 210px;
+  display: block;
+}
+
+.lab-cable-hit {
+  cursor: pointer;
+}
+
+.lab-cable-line {
+  fill: none;
+  stroke: #3dff9a;
+  stroke-width: 2.4;
+  transition: stroke 0.2s;
+}
+
+.lab-cable-line.is-cut {
+  stroke: #ff2a14;
+  stroke-dasharray: 6 6;
+  stroke-width: 2.2;
+}
+
+.lab-cable-pulse {
+  fill: none;
+  stroke: var(--acid);
+  stroke-width: 3;
+  stroke-dasharray: 8 60;
+  animation: cableFlow 1.6s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes cableFlow {
+  to {
+    stroke-dashoffset: -68;
+  }
+}
+
+.lab-crdt-nodes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--border);
+}
+
+.lab-node-card {
+  padding: 11px 12px;
+  background: #130d0e;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lab-node-card.is-diverged {
+  background: linear-gradient(180deg, rgba(255, 42, 20, 0.16), #130d0e);
+}
+
+.lab-node-card__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+
+.lab-node-card__top strong {
+  color: var(--acid);
+  letter-spacing: 0.08em;
+}
+
+.lab-node-card__badge {
+  padding: 1px 5px;
+  font-size: 9px;
+  font-weight: 800;
+  border: 1px solid currentColor;
+}
+
+.lab-node-card__badge.is-ok {
+  color: #3dff9a;
+}
+
+.lab-node-card__badge.is-bad {
+  color: #ff4b36;
+}
+
+.lab-node-card__val {
+  font-family: var(--font-display);
+  font-size: 28px;
+  line-height: 1;
+  color: var(--paper);
+}
+
+.lab-node-card__vc {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: var(--ink-3);
+}
+
+.lab-node-card__btns {
+  display: flex;
+  gap: 5px;
+  margin-top: 2px;
+}
+
+.lab-node-card__btns button {
+  flex: 1;
+  padding: 4px 0;
+  border: 1.5px solid var(--border-strong);
+  background: #1d1415;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--paper);
+}
+
+.lab-node-card__btns button:hover {
+  background: var(--acid);
+  color: #000;
+  border-color: #000;
+}
+
+/* ── Suite 03: Adversarial LLM Prompt Firewall ── */
+.lab-fw-pipeline {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  padding: 12px 16px;
+  background: #0d0809;
+  border-bottom: 1px solid var(--border);
+}
+
+.lab-fw-stage {
+  padding: 9px 10px;
+  border: 2px solid #3dff9a;
+  background: rgba(61, 255, 154, 0.07);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-family: var(--font-mono);
+}
+
+.lab-fw-stage.is-tripped {
+  border-color: #ff2a14;
+  background: rgba(255, 42, 20, 0.16);
+  box-shadow: 3px 3px 0 #ff2a14;
+}
+
+.lab-fw-stage__head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 9.5px;
+  color: var(--ink-3);
+}
+
+.lab-fw-stage__name {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--paper);
+}
+
+.lab-fw-stage__status {
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #3dff9a;
+}
+
+.lab-fw-stage.is-tripped .lab-fw-stage__status {
+  color: #ff4b36;
+}
+
+.lab-fw-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  background: #110b0c;
+}
+
+.lab-fw-pane {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lab-fw-pane:first-child {
+  border-right: 1px solid var(--border);
+}
+
+.lab-fw-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.lab-fw-textarea {
+  width: 100%;
+  min-height: 92px;
+  padding: 10px 12px;
+  background: #090607;
+  border: 2px solid var(--border-strong);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--paper);
+  resize: vertical;
+  outline: none;
+}
+
+.lab-fw-textarea:focus {
+  border-color: var(--acid);
+}
+
+.lab-risk-meter {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lab-risk-bar {
+  display: grid;
+  grid-template-columns: repeat(20, 1fr);
+  gap: 3px;
+  height: 12px;
+}
+
+.lab-risk-bar i {
+  display: block;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.lab-risk-bar i.is-low {
+  background: #3dff9a;
+}
+
+.lab-risk-bar i.is-mid {
+  background: #ffe14d;
+}
+
+.lab-risk-bar i.is-high {
+  background: #ff2a14;
+}
+
+.lab-fw-decoded {
+  padding: 8px 10px;
+  border: 2px solid #ff2a14;
+  background: rgba(255, 42, 20, 0.14);
+  font-family: var(--font-mono);
+  font-size: 10.8px;
+  color: #fff;
+  word-break: break-word;
+}
+
+.lab-fw-decoded span {
+  display: block;
+  font-size: 9px;
+  font-weight: 800;
+  color: var(--acid);
+  margin-bottom: 3px;
+}
+
+.lab-token-cloud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-content: flex-start;
+  min-height: 92px;
+}
+
+.lab-tok {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 7px;
+  border: 1.5px solid rgba(61, 255, 154, 0.35);
+  background: rgba(61, 255, 154, 0.07);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--paper);
+}
+
+.lab-tok em {
+  font-family: var(--font-mono);
+  font-style: normal;
+  font-size: 9px;
+  color: var(--ink-3);
+}
+
+.lab-tok.is-warn {
+  border-color: var(--acid);
+  background: rgba(255, 225, 77, 0.14);
+}
+
+.lab-tok.is-warn em {
+  color: var(--acid);
+}
+
+.lab-tok.is-crit {
+  border-color: #ff2a14;
+  background: rgba(255, 42, 20, 0.24);
+  font-weight: 700;
+}
+
+.lab-tok.is-crit em {
+  color: #ff8070;
+}
+
+/* ── Suite 04: Speculative LLM Inference Race ── */
+.lab-race-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--border);
+}
+
+.lab-race-pane {
+  padding: 14px 16px;
+  background: #0d090a;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lab-race-pane.is-winner {
+  background: linear-gradient(180deg, rgba(61, 255, 154, 0.08), #0d090a 60%);
+}
+
+.lab-race-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+}
+
+.lab-race-head strong {
+  color: var(--paper);
+  letter-spacing: 0.06em;
+}
+
+.lab-race-badge {
+  padding: 2px 7px;
+  font-size: 9.5px;
+  font-weight: 800;
+  border: 1.5px solid currentColor;
+}
+
+.lab-race-badge.is-slow {
+  color: #ff4b36;
+}
+
+.lab-race-badge.is-fast {
+  color: #3dff9a;
+}
+
+.lab-race-terminal {
+  min-height: 128px;
+  padding: 11px 12px;
+  background: #070506;
+  border: 2px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--ink-2);
+  white-space: pre-wrap;
+}
+
+.lab-race-pane.is-winner .lab-race-terminal {
+  border-color: rgba(61, 255, 154, 0.55);
+  color: var(--paper);
+}
+
+.lab-race-cursor {
+  display: inline-block;
+  width: 7px;
+  height: 13px;
+  background: var(--acid);
+  vertical-align: -2px;
+  margin-left: 2px;
+  animation: blink 0.6s steps(2) infinite;
+}
+
+.lab-race-bar {
+  height: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.lab-race-bar i {
+  display: block;
+  height: 100%;
+  transition: width 0.08s linear;
+}
+
+.lab-race-meta {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-split-wrap {
+  padding: 11px 16px;
+  background: #130d0e;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.lab-split-bar {
+  display: flex;
+  height: 12px;
+  width: 100%;
+  border: 2px solid #000;
+  overflow: hidden;
+}
+
+.lab-split-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ink-2);
+}
+
+@media (max-width: 780px) {
+  .lab-clob-grid,
+  .lab-fw-grid,
+  .lab-race-grid {
+    grid-template-columns: 1fr;
+  }
+  .lab-book,
+  .lab-fw-pane:first-child {
+    border-right: 0;
+    border-bottom: 2px solid var(--border);
+  }
+  .lab-crdt-nodes,
+  .lab-fw-pipeline {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
