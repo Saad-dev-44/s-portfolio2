@@ -44,6 +44,13 @@ export function ConciergeSection() {
     return lines.filter(Boolean).join('\n')
   }, [refCode, name, email, activeObj, selectedCommission, budget, timeline, selectedChips, notes])
 
+  const sendViaWhatsApp = () => {
+    acoustic.confirm()
+    recordInteraction()
+    sayWhisper('DIRECT WHATSAPP', 'Opening WhatsApp with your structured engineering brief pre-loaded.')
+    window.open(`https://wa.me/${SAAD.whatsapp}?text=${encodeURIComponent(memoText)}`, '_blank', 'noopener,noreferrer')
+  }
+
   const sendViaEmail = () => {
     acoustic.confirm()
     recordInteraction()
@@ -236,9 +243,12 @@ export function ConciergeSection() {
             <pre className="memo-card__pre">{memoText}</pre>
 
             <div className="memo-card__actions">
-              <button type="button" id="dispatch-memo-btn" className="btn-luxe btn-luxe--primary" onClick={sendViaEmail}>
-                <span>Dispatch Dossier</span>
+              <button type="button" id="dispatch-whatsapp-btn" className="btn-luxe btn-luxe--primary" onClick={sendViaWhatsApp}>
+                <span>Send via WhatsApp</span>
                 <span aria-hidden="true">→</span>
+              </button>
+              <button type="button" id="dispatch-memo-btn" className="btn-luxe btn-luxe--ghost" onClick={sendViaEmail}>
+                Email Brief
               </button>
               <button type="button" id="copy-memo-btn" className="btn-luxe btn-luxe--ghost" onClick={copyMemo}>
                 Copy Text
@@ -246,7 +256,7 @@ export function ConciergeSection() {
             </div>
 
             <div className="memo-card__direct">
-              <span>Hate forms? Direct inbox:</span>
+              <span>Direct inbox:</span>
               <button type="button" id="copy-direct-email-btn" onClick={copyDirectEmail}>
                 {SAAD.email} ⧉
               </button>

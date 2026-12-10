@@ -14,10 +14,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@fontsource-variable/bodoni-moda": "^5.3.1",
     "@fontsource-variable/geist": "^5.2.0",
     "@fontsource-variable/geist-mono": "^5.2.0",
-    "@fontsource-variable/reem-kufi": "^5.3.1",
     "@fontsource-variable/space-grotesk": "^5.3.1",
     "@fontsource/anton": "^5.3.1",
     "@fontsource/dela-gothic-one": "^5.3.1",
